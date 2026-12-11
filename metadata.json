@@ -1,0 +1,6 @@
+{
+  "name": "Suraj Kumar Portfolio",
+  "description": "Interactive 3D portfolio for Suraj Kumar, Associate Product Manager specializing in Analytics, Product Insights, Power BI, SQL, Python, and AI Product Management.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

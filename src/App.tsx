@@ -9,7 +9,6 @@ import ProductShowcase from './components/ProductShowcase';
 import Certifications from './components/Certifications';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import VoiceNav from './components/VoiceNav';
 import ChatBot from './components/ChatBot';
 import CursorRing from './components/CursorRing';
 import ResumeModal from './components/ResumeModal';
@@ -78,9 +77,6 @@ export default function App() {
 
       {/* Left-Side Animated 3D Chatbot */}
       <ChatBot onOpenResume={() => setResumeOpen(true)} />
-
-      {/* Floating 3D Voice Navigation */}
-      <VoiceNav onOpenResume={() => setResumeOpen(true)} />
 
       {/* Embedded Attached Resume PDF Viewer Modal */}
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />

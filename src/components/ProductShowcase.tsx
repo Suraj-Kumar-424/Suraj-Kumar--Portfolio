@@ -11,7 +11,6 @@ import {
   Play,
   RotateCcw,
   Smartphone,
-  Sparkles,
   ZoomIn,
   ZoomOut,
   X,
@@ -212,7 +211,7 @@ const SHOWCASE_CARDS: ShowcaseCardItem[] = [
     mediaType: 'video',
     src: '/assets/aistudio/aquaview_demo.mp4',
     poster: '/assets/aistudio/aquaview_demo_poster.jpg',
-    badgeText: 'LIVE VIDEO DEMO',
+    badgeText: 'Aquaview · Live Walkthrough',
     relatedCardIds: ['dpms-tracker-app', 'project-dashboard', 'contractor-performance'],
   },
   {
@@ -222,7 +221,7 @@ const SHOWCASE_CARDS: ShowcaseCardItem[] = [
     eyebrowColor: '#34d399',
     title: 'DPMS Tracker Mobile App',
     description:
-      'Tap buttons directly on the live phone screen or click any related screen card to navigate Login, Roles, Site, QA Inspection, Billing, and Material flows.',
+      'Click buttons right on the phone screen or pick a related screen to step through Login, Field Roles, QA Checklists, Billing Approval, and Material Tracking.',
     highlights: ['Clickable Hotspots', '11 Live UI Screens', '4 Field Roles'],
     swatches: [
       { name: 'Desire Green', color: '#10b981', glow: 'rgba(16, 185, 129, 0.38)' },
@@ -231,7 +230,7 @@ const SHOWCASE_CARDS: ShowcaseCardItem[] = [
       { name: 'Royal Violet', color: '#9d4edd', glow: 'rgba(157, 78, 221, 0.36)' },
     ],
     mediaType: 'mobile-flow',
-    badgeText: 'CLICKABLE APP FLOW',
+    badgeText: 'DPMS App · Interactive Flow',
     relatedCardIds: ['project-dashboard', 'contractor-performance', 'aquaview-live-demo'],
   },
   {
@@ -241,7 +240,7 @@ const SHOWCASE_CARDS: ShowcaseCardItem[] = [
     eyebrowColor: '#10b981',
     title: 'Project Execution Dashboard',
     description:
-      'EPC SWSM Ballia 2023-24 executive tracker monitoring 60.7% overall progress, 46.77% financial progress, DI/HDPE pipe scope, WBS plan vs actual, and holds.',
+      'Executive tracker for EPC SWSM Ballia 2023–24 showing 60.7% overall progress, 46.77% financial progress, DI/HDPE pipe scope, WBS plan vs actual, and holds.',
     highlights: ['60.7% Progress', '4,340 KM Pipe Scope', 'WBS Plan vs Actual'],
     swatches: [
       { name: 'Emerald BI', color: '#10b981', glow: 'rgba(16, 185, 129, 0.36)' },
@@ -251,7 +250,7 @@ const SHOWCASE_CARDS: ShowcaseCardItem[] = [
     ],
     mediaType: 'image',
     src: '/assets/aistudio/image_a3e328a4.png',
-    badgeText: 'POWER BI · EPC TRACKER',
+    badgeText: 'Power BI · EPC Execution',
     relatedCardIds: ['dpms-tracker-app', 'contractor-performance', 'inventory-dashboard'],
   },
   {
@@ -261,7 +260,7 @@ const SHOWCASE_CARDS: ShowcaseCardItem[] = [
     eyebrowColor: '#00d4ff',
     title: 'Contractor Performance BI',
     description:
-      'Executive scorecard evaluating 3,035 work orders across 340 active contractors with Diamond-to-Bronze tiering and multi-axis radar scoring.',
+      'Vendor scorecard covering 3,035 work orders across 340 active contractors with Diamond-to-Bronze tiering and multi-axis radar scoring.',
     highlights: ['3,035 Work Orders', '340 Contractors', 'Radar Matrix'],
     swatches: [
       { name: 'Electric Blue', color: '#00d4ff', glow: 'rgba(0, 212, 255, 0.36)' },
@@ -271,7 +270,7 @@ const SHOWCASE_CARDS: ShowcaseCardItem[] = [
     ],
     mediaType: 'image',
     src: '/assets/aistudio/image_6f4fe55d.png',
-    badgeText: 'POWER BI · SCORECARD',
+    badgeText: 'Power BI · Contractor Scorecard',
     relatedCardIds: ['project-dashboard', 'inventory-dashboard', 'dpms-tracker-app'],
   },
   {
@@ -281,7 +280,7 @@ const SHOWCASE_CARDS: ShowcaseCardItem[] = [
     eyebrowColor: '#60a5fa',
     title: 'Enterprise Inventory Dashboard',
     description:
-      'Multi-project inventory tracker monitoring 251.4 Cr. stock across godown categories, DI & HDPE pipe KMs, and SKU-level closing balances.',
+      'Multi-project inventory tracker monitoring 251.4 Cr. stock across godown categories, DI and HDPE pipe KMs, and SKU-level closing balances.',
     highlights: ['251.4 Cr. Stock', '2,605+ KM Pipes', 'Godown Breakdown'],
     swatches: [
       { name: 'Sky Blue', color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.36)' },
@@ -291,7 +290,7 @@ const SHOWCASE_CARDS: ShowcaseCardItem[] = [
     ],
     mediaType: 'image',
     src: '/assets/aistudio/image_4a8251a0.png',
-    badgeText: 'POWER BI · INVENTORY',
+    badgeText: 'Power BI · Inventory Tracker',
     relatedCardIds: ['dpms-tracker-app', 'project-dashboard', 'aquaview-live-demo'],
   },
 ];
@@ -428,7 +427,7 @@ function InteractiveMobileStage({
             <span className="w-2 h-2 rounded-full bg-[#27c93f]" />
           </div>
           <span className="text-[10px] font-mono text-[#9ca3af] truncate">
-            CLICKABLE APP FLOW · {current.step}/{DPMS_MOBILE_SCREENS.length}
+            DPMS App · Screen {current.step} of {DPMS_MOBILE_SCREENS.length}
           </span>
           <button
             type="button"
@@ -485,11 +484,8 @@ function InteractiveMobileStage({
 
           {/* Click-Based Related UI Screens Panel */}
           <div className="mt-2 flex-1 flex flex-col justify-center min-h-0">
-            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#00d4ff] mb-1.5">
-              <span className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3" />
-                <span>Related UI (Click)</span>
-              </span>
+            <div className="flex items-center justify-between text-[11px] font-medium text-[#00d4ff] mb-1.5">
+              <span>Related Screens</span>
               {manualMode && (
                 <button
                   type="button"
@@ -902,8 +898,8 @@ export default function ProductShowcase() {
         {/* Top Row: Clean Section Heading + Pointer Hint & Prev/Next Arrows */}
         <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
-            <p className="text-xs font-mono uppercase tracking-widest text-[#00d4ff] mb-1.5">
-              Interactive Portfolio Showcase · Clickable Mobile UI, GIS Video &amp; Power BI
+            <p className="text-xs sm:text-sm font-medium text-[#00d4ff] mb-1.5">
+              Interactive Work Samples · Mobile App, GIS Walkthrough &amp; Power BI
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               Product &amp; Analytics <span className="gradient-text">Showcase</span>
@@ -1200,7 +1196,7 @@ export default function ProductShowcase() {
                           </div>
 
                           <p className="text-[11px] font-mono text-[#00d4ff] text-center shrink-0 leading-tight">
-                            Tap glowing cyan buttons inside the phone screen to jump to related UI
+                            Click any highlighted area on the phone screen to step through the workflow
                           </p>
 
                           <div className="flex items-center gap-3 shrink-0 pb-0.5">

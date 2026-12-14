@@ -55,31 +55,35 @@ export const PROFILE = {
   initials: 'SK',
   role: 'Associate Product Manager — Analytics & Product Insights',
   tagline:
-    'Transforming large-scale product & operational data into self-serve Power BI dashboards, high-impact experiments, and AI-first product outcomes.',
+    'I turn complex product and field-operations data into self-serve Power BI dashboards, clearer user journeys, and practical AI-assisted workflows that teams rely on every day.',
   phone: '+91 9828053228',
   location: 'Jaipur, Rajasthan, India',
   email: 'surajkumarskc@gmail.com',
   linkedin: 'https://www.linkedin.com/search/results/all/?keywords=Suraj%20Kumar%20Desire%20Energy%20Solutions',
   summary:
     'Results-driven analytics professional with 9+ years of overall professional experience, including 3+ years of hands-on Agile Product Delivery experience transforming large-scale product and user data into actionable insights that drive adoption, conversion, and revenue outcomes. Deep expertise in end-to-end dashboarding (Power BI), funnel and cohort analysis, A/B experimentation, and KPI definition — partnering closely with Product, Engineering, Finance, and GTM stakeholders to inform roadmap decisions and quantify business impact. Skilled in expert-level SQL (Query Writing and Data Manipulation), Python (Pandas, Matplotlib), and AI-first product thinking, with a strong track record of owning analytical initiatives from problem framing to delivery in fast-paced, ambiguous environments.',
+  aboutStory: [
+    'Over the last 9+ years — including 3+ years in hands-on Agile product delivery — I have worked right where large-scale field operations meet digital products. Starting in civil project execution at Kartik Construction and Larsen & Toubro showed me firsthand how messy operational data can get, and how much clarity a well-built reporting system brings to a team.',
+    'Today at Desire Energy Solutions, I partner closely with Engineering, Operations, Finance, and leadership to build self-serve Power BI suites for 500+ users, run SQL and Python funnel deep-dives, evolve products like DPMS and Aquaview, and explore practical AI workflows. I enjoy stepping into ambiguous problems and leaving behind clear metrics, crisp requirements, and measurable impact.',
+  ],
   highlights: [
-    { value: '9+ Yrs', label: 'Overall Experience' },
-    { value: '500+', label: 'Dashboard User Base' },
-    { value: '~30%', label: 'Faster Reporting' },
-    { value: '+25%', label: 'Sprint Velocity Lift' },
+    { value: '9+ Years', label: 'Analytics & Delivery' },
+    { value: '500+ Users', label: 'Self-Serve Power BI' },
+    { value: '~30% Faster', label: 'Stakeholder Reporting' },
+    { value: '+25% Lift', label: 'In Sprint Velocity' },
   ],
   pillars: [
     {
       title: 'Product Analytics & BI',
-      desc: 'Self-serve Power BI dashboards, expert SQL, Python (Pandas, Matplotlib), funnel & cohort analytics, and A/B testing.',
+      desc: 'Building self-serve Power BI dashboards, writing production SQL and Python analyses, and uncovering funnel and cohort patterns that guide better product bets.',
     },
     {
       title: 'Agile Product Delivery',
-      desc: 'End-to-end PRDs, BRDs, INVEST user stories, RICE/MoSCoW prioritization, Jira backlog ownership, and cross-functional alignment.',
+      desc: 'Turning messy stakeholder needs into crisp PRDs, INVEST user stories, RICE-prioritized backlogs, and predictable sprints with engineering squads.',
     },
     {
-      title: 'AI Product Thinking',
-      desc: 'Building AI/LLM products, RAG workflows, AI agents, prompt engineering, LLM evaluation, and customer-centric AI UX.',
+      title: 'Practical AI Products',
+      desc: 'Designing grounded LLM and RAG workflows, agent prototypes, prompt evaluations, and straightforward AI experiences that save teams real time.',
     },
   ],
 };
@@ -127,7 +131,7 @@ export const SKILL_TILES: SkillTile[] = [
 export const COMPETENCIES: CompetencyCard[] = [
   {
     title: 'Product Management',
-    description: 'Translating vision into roadmaps, specs, and prioritized delivery.',
+    description: 'Turning business goals into clear roadmaps, crisp specs, and focused releases.',
     items: [
       'Product Charter & Vision',
       'Roadmapping',
@@ -139,7 +143,7 @@ export const COMPETENCIES: CompetencyCard[] = [
   },
   {
     title: 'Product Analytics',
-    description: 'Defining North Star metrics and uncovering user behavior drivers.',
+    description: 'Defining meaningful North Star metrics and spotting what really moves user behavior.',
     items: [
       'DAU / WAU / MAU & North Star Metrics',
       'Funnel, Cohort & Retention Analysis',
@@ -151,7 +155,7 @@ export const COMPETENCIES: CompetencyCard[] = [
   },
   {
     title: 'Customer & Conversion',
-    description: 'Diagnosing UX friction to lift task completion and retention.',
+    description: 'Finding where users get stuck and partnering with design to make tasks effortless.',
     items: [
       'Customer Satisfaction',
       'Pain-Point Discovery',
@@ -163,7 +167,7 @@ export const COMPETENCIES: CompetencyCard[] = [
   },
   {
     title: 'Agile Delivery',
-    description: 'Driving predictable, iterative velocity across engineering squads.',
+    description: 'Keeping engineering squads unblocked with clean backlogs and steady sprint rhythm.',
     items: [
       'Jira & Confluence',
       'Scrum & Sprint Planning',
@@ -175,7 +179,7 @@ export const COMPETENCIES: CompetencyCard[] = [
   },
   {
     title: 'Digital Product',
-    description: 'Shaping cohesive digital journeys from wireframes to GTM launch.',
+    description: 'Guiding web and mobile journeys from early wireframes through launch.',
     items: [
       'Digital Journeys',
       'Customer-Centric Design',
@@ -187,7 +191,7 @@ export const COMPETENCIES: CompetencyCard[] = [
   },
   {
     title: 'Stakeholder Engagement',
-    description: 'Aligning PO, UX, Engineering, Finance, and Business leadership.',
+    description: 'Keeping Product, UX, Engineering, Finance, and leadership aligned on priorities.',
     items: [
       'Cross-Functional Collaboration',
       'Executive Presentations',
@@ -198,7 +202,7 @@ export const COMPETENCIES: CompetencyCard[] = [
   },
   {
     title: 'Data & Insights',
-    description: 'Automating analytical workflows and self-serve business intelligence.',
+    description: 'Automating recurring analysis and making decision-ready numbers self-serve.',
     items: [
       'KPI Tracking & Usage Metrics',
       'Expert SQL Query Writing',
@@ -209,7 +213,7 @@ export const COMPETENCIES: CompetencyCard[] = [
   },
   {
     title: 'AI Product Management',
-    description: 'Designing practical, evaluated LLM and agent-powered experiences.',
+    description: 'Scoping, testing, and refining practical LLM and agent-powered features.',
     items: [
       'AI / LLM Products',
       'RAG & AI Agents',
@@ -232,10 +236,10 @@ export const EXPERIENCES: ExperienceItem[] = [
     glow: '#00d4ff',
     metrics: ['500+ Users', '~30% Faster Reporting', '+25% Sprint Velocity', '~40% Less Ambiguity'],
     bullets: [
-      'Designed, built, and maintained self-serve Power BI dashboards — tracking product usage, feature adoption, and operational KPIs for a 500+ user base — reducing stakeholder reporting turnaround by ~30% and enabling data-driven roadmap prioritization.',
-      'Led deep-dive funnel and cohort analyses using expert SQL (Query Writing and Data Manipulation) and Python (Pandas, Matplotlib) to identify friction in user journeys across web and mobile platforms; translated findings into actionable UX improvements that measurably lifted task completion rates.',
-      'Defined and evolved product success metrics and KPIs for DPMS, aligning performance indicators with product strategy and business objectives; transformed operational data into structured insights for engineering, operations, and leadership, while enabling real-time project monitoring through Aquaview — giving management a single-click view of project progress, execution status, and site-level performance.',
-      'Designed product experiments — framing hypotheses, selecting success metrics, and evaluating results — accelerating sprint velocity by 25% and reducing requirement ambiguity by ~40% through clear acceptance criteria, iterative measurement, and stakeholder alignment.',
+      'Built and maintained self-serve Power BI dashboards tracking product usage, feature adoption, and field KPIs for 500+ users, cutting stakeholder reporting turnaround by ~30% and grounding roadmap discussions in shared numbers.',
+      'Ran deep-dive funnel and cohort analyses in SQL and Python (Pandas, Matplotlib) to pinpoint drop-off points across web and mobile journeys, working with UX to ship fixes that measurably lifted task completion.',
+      'Defined and evolved success KPIs for DPMS and rolled out real-time project visibility through Aquaview, giving engineering, operations, and leadership a single-click view of project progress and site-level health.',
+      'Structured product experiments around clear hypotheses and acceptance criteria, lifting sprint velocity by 25% and cutting requirement ambiguity by ~40% across product and engineering teams.',
     ],
   },
   {
@@ -249,10 +253,10 @@ export const EXPERIENCES: ExperienceItem[] = [
     glow: '#9d4edd',
     metrics: ['30% Faster Turnaround', '15+ Jira Milestones', '~20% Efficiency Gain'],
     bullets: [
-      'Built and maintained process-flow dashboards and BI reporting frameworks adopted enterprise-wide by operations teams; improved stakeholder visibility and reduced reporting turnaround by 30% across 15+ concurrent project milestones tracked in Jira.',
-      'Performed root-cause analysis on KPI movements, anomalies, and performance changes using Excel and BI tools; synthesized insights into improvement recommendations that drove ~20% gain in delivery efficiency — presented to cross-functional leadership.',
-      'Partnered with engineering, operations, and business stakeholders to align analytical deliverables with strategic goals; owned sprint backlog prioritization and milestone tracking end-to-end with strong sense of ownership in ambiguous problem spaces.',
-      'Developed structured data-tracking systems monitoring timelines, material consumption, and productivity KPIs; authored weekly performance reports with clear narratives tailored to management and operational audiences — analogous to Finance/GTM collaboration.',
+      'Created process-flow dashboards and BI reporting frameworks adopted across operations teams, improving visibility and cutting reporting turnaround by 30% across 15+ active project milestones tracked in Jira.',
+      'Investigated KPI swings and operational anomalies using Excel and BI tools, turning root-cause findings into leadership recommendations that improved delivery efficiency by ~20%.',
+      'Partnered with engineering, operations, and business teams to own backlog prioritization and end-to-end milestone tracking across complex, shifting field schedules.',
+      'Set up structured tracking for timelines, material consumption, and crew productivity, authoring concise weekly executive narratives tailored to leadership and operational teams.',
     ],
   },
   {
@@ -266,8 +270,8 @@ export const EXPERIENCES: ExperienceItem[] = [
     glow: '#06b6d4',
     metrics: ['8+ Vendors Aligned', 'Weekly Executive KPIs'],
     bullets: [
-      'Analyzed end-to-end operational workflows and site-level data across multiple concurrent sites to identify bottlenecks, improve cost efficiency, and accelerate project delivery speed — managing data alignment across 8+ vendor and contractor relationships.',
-      'Built Excel-based KPI tracking and reporting systems monitoring project timelines, material usage, and productivity; delivered structured weekly performance reports to senior management, establishing a culture of data-driven decision making.',
+      'Reviewed end-to-end site workflows across multiple concurrent projects to surface bottlenecks, tighten cost control, and keep data aligned across 8+ vendor and contractor partners.',
+      'Built practical Excel KPI trackers for timelines, material usage, and productivity, delivering weekly management reports that shifted daily site reviews from guesswork to numbers.',
     ],
   },
 ];
@@ -276,16 +280,16 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'dpms-aquaview',
     title: 'DPMS & Aquaview Real-Time Monitoring',
-    subtitle: 'Product Strategy, KPI Architecture & Executive Visibility Platform',
+    subtitle: 'Product Strategy, KPI Architecture & Executive Visibility',
     organization: 'Desire Energy Solutions Pvt. Ltd.',
-    impactHeadline: 'Single-click executive monitoring of site-level execution & product KPIs',
+    impactHeadline: 'Single-click executive visibility into site execution and live product KPIs',
     overview:
-      'Defined and evolved the end-to-end product success metrics and KPI architecture for DPMS while launching real-time operational monitoring through Aquaview, giving engineering, operations, and leadership immediate clarity into project execution status.',
+      'Leadership and operations teams previously had to chase updates across disconnected spreadsheets. I defined the product KPI architecture for DPMS and helped shape real-time operational monitoring in Aquaview so engineering, field teams, and executives can check project progress and site health in one click.',
     features: [
-      'Defined North Star and operational product KPIs aligned to business objectives',
-      'Enabled single-click executive visibility into project progress and site-level performance via Aquaview',
-      'Transformed raw operational telemetry into structured insights for Engineering, Ops, and Leadership',
-      'Aligned roadmap trade-offs directly to measurable operational throughput outcomes',
+      'Defined shared North Star and operational KPIs linking daily field updates to leadership goals',
+      'Enabled single-click visibility into project execution status and site-level performance via Aquaview',
+      'Translated raw field telemetry into clean, decision-ready views for Engineering, Ops, and Management',
+      'Connected roadmap trade-offs directly to measurable execution and throughput improvements',
     ],
     tech: [
       { name: 'Power BI', color: '#F2C811' },
@@ -298,16 +302,16 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'self-serve-bi',
     title: 'Self-Serve Power BI Analytics Suite',
-    subtitle: 'Enterprise Product Usage & Feature Adoption Intelligence',
+    subtitle: 'Product Usage & Feature Adoption Intelligence',
     organization: 'Desire Energy Solutions Pvt. Ltd.',
-    impactHeadline: '500+ user base served · ~30% reduction in reporting turnaround',
+    impactHeadline: '500+ users served · ~30% faster stakeholder reporting',
     overview:
-      'Designed, built, and maintained an end-to-end self-serve Power BI dashboard suite tracking product usage, feature adoption, and operational KPIs across a 500+ user base — eliminating manual reporting bottlenecks and powering roadmap prioritization.',
+      'Recurring ad-hoc data pulls were slowing down both analysts and decision-makers. I designed and maintained an end-to-end self-serve Power BI suite covering product usage, feature adoption, and operational health for 500+ users — giving teams direct answers without waiting on manual reports.',
     features: [
-      'Self-serve reporting architecture serving 500+ internal & operational users',
-      'Reduced stakeholder reporting turnaround time by ~30%',
-      'Tracked feature adoption curves, usage cohorts, and operational SLA health',
-      'Enabled Product, Engineering, Finance, and GTM teams to quantify business impact',
+      'Built a self-serve reporting layer actively used by 500+ internal and field stakeholders',
+      'Cut recurring stakeholder reporting turnaround time by ~30%',
+      'Surfaced feature adoption curves, usage cohorts, and operational SLA health in one place',
+      'Gave Product, Engineering, Finance, and GTM teams a shared baseline for roadmap decisions',
     ],
     tech: [
       { name: 'Power BI', color: '#F2C811' },
@@ -319,17 +323,17 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'funnel-experimentation',
-    title: 'Web & Mobile Funnel, Cohort & Experimentation Program',
-    subtitle: 'UX Friction Discovery & Agile Velocity Acceleration',
+    title: 'Web & Mobile Funnel & Experimentation Program',
+    subtitle: 'UX Friction Discovery & Agile Velocity',
     organization: 'Desire Energy Solutions Pvt. Ltd.',
-    impactHeadline: '+25% sprint velocity · ~40% less requirement ambiguity · lifted completion rates',
+    impactHeadline: '+25% sprint velocity · ~40% less requirement ambiguity · higher task completion',
     overview:
-      'Led deep-dive SQL and Python funnel and cohort analyses across web and mobile journeys to pinpoint drop-off friction, paired with structured hypothesis-driven A/B product experiments and crystal-clear acceptance criteria.',
+      'To understand why users dropped off mid-workflow, I led SQL and Python funnel and cohort analyses across web and mobile screens, then paired those findings with hypothesis-driven experiments and clearer acceptance criteria so engineering squads shipped faster with less rework.',
     features: [
-      'Deep-dive funnel and cohort diagnostics across web and mobile platforms using SQL & Python',
-      'Translated behavioral insights into UX improvements that measurably lifted task completion rates',
-      'Structured experimentation framework: hypothesis framing, success metrics, and post-launch readout',
-      'Accelerated sprint velocity by 25% and cut requirement ambiguity by ~40% via clear acceptance criteria',
+      'Pinpointed high-friction steps across web and mobile flows using SQL and Python cohort analysis',
+      'Partnered with UX to ship targeted workflow fixes that measurably lifted task completion rates',
+      'Introduced lightweight experiment briefs covering hypotheses, guardrails, and post-launch readouts',
+      'Improved sprint velocity by 25% and cut requirement ambiguity by ~40% through clearer acceptance criteria',
     ],
     tech: [
       { name: 'SQL', color: '#00d4ff' },
@@ -341,17 +345,17 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'enterprise-process-bi',
-    title: 'Enterprise Process-Flow BI & Jira Delivery Framework',
-    subtitle: 'Multi-Milestone Operations Tracking & Root-Cause Analytics',
+    title: 'Enterprise Process-Flow BI & Jira Delivery System',
+    subtitle: 'Multi-Milestone Operations Tracking & Root-Cause Analysis',
     organization: 'Larsen & Toubro',
     impactHeadline: '30% faster reporting across 15+ Jira milestones · ~20% delivery efficiency gain',
     overview:
-      'Architected enterprise-wide process-flow dashboards and BI reporting frameworks for operations teams managing 15+ concurrent project milestones in Jira, backed by structured root-cause analysis and weekly executive narratives.',
+      'Managing 15+ overlapping project milestones required more than static status sheets. I built enterprise-wide process-flow dashboards connected to Jira tracking and paired them with structured root-cause analysis so leadership could spot delays early and act before schedules slipped.',
     features: [
-      'Enterprise-adopted process-flow dashboards across 15+ concurrent Jira milestones',
-      'Cut stakeholder reporting turnaround by 30% with real-time milestone visibility',
-      'Root-cause analysis on KPI anomalies drove ~20% improvement in delivery efficiency',
-      'Structured tracking of timelines, material consumption, and productivity with weekly leadership reports',
+      'Rolled out process-flow dashboards tracking 15+ concurrent project milestones in Jira',
+      'Reduced stakeholder reporting turnaround by 30% through real-time milestone visibility',
+      'Ran root-cause diagnostics on KPI anomalies that unlocked a ~20% gain in delivery efficiency',
+      'Standardized weekly timeline, material, and productivity reports for senior leadership',
     ],
     tech: [
       { name: 'BI Dashboards', color: '#F2C811' },

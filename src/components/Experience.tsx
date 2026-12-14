@@ -29,7 +29,7 @@ export default function Experience() {
           Experience
         </motion.h2>
         <p className="text-center text-sm sm:text-base text-[#b3b3b3] max-w-2xl mx-auto mb-12">
-          9+ years of progressive impact across Product Analytics, Agile Delivery, and Enterprise Operations.
+          9+ years building analytics systems, leading agile product delivery, and supporting large-scale field operations.
         </p>
 
         <div className="flex flex-col gap-7">

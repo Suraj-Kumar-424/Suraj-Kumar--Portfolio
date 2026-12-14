@@ -31,7 +31,7 @@ export default function Hero({ onOpenResume }: HeroProps) {
       id="home"
       className="relative min-h-screen w-full flex flex-col items-center justify-center pt-22 pb-12 px-4 sm:px-6 lg:px-10 xl:px-14 overflow-hidden"
     >
-      {/* Subtle Atmospheric Vignette Letting Background Video Show Clearly */}
+      {/* Subtle Atmospheric Vignette */}
       <div
         aria-hidden="true"
         className="absolute inset-0 z-0 pointer-events-none"
@@ -39,7 +39,7 @@ export default function Hero({ onOpenResume }: HeroProps) {
           transform: `translate3d(0, ${Math.min(scrollY * 0.18, 140)}px, 0)`,
           opacity,
           background:
-            'radial-gradient(ellipse 75% 60% at 50% 45%, rgba(10, 14, 24, 0.18), rgba(8, 10, 16, 0.58) 100%)',
+            'radial-gradient(ellipse 75% 60% at 50% 45%, rgba(0, 212, 255, 0.06), rgba(8, 10, 16, 0.45) 100%)',
         }}
       />
 

@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import {
-  ArrowRight,
   BarChart2,
   Bot,
+  ChevronDown,
   Compass,
   Database,
   Layers,
   Repeat,
-  Sparkles,
   TrendingUp,
   Users,
   Wrench,
@@ -45,13 +44,16 @@ export default function Skills() {
       : SKILL_TILES.filter((tile) => tile.category === activeFilter);
 
   return (
-    <section id="skills" className="relative z-10 w-full py-24 bg-[#090c13]/52 border-t border-white/[0.08]">
+    <section
+      id="skills"
+      className="relative z-10 w-full py-24 bg-[#090c13]/52 border-t border-white/[0.08]"
+    >
       <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           {/* Left Column: Core Technologies & Tools */}
           <div>
             <h2 className="text-3xl sm:text-4xl font-extrabold gradient-text mb-6">
-              Core Technologies &amp; Tools
+              Tools &amp; Technologies
             </h2>
 
             {/* 3D Interactive Category Filter Buttons */}
@@ -78,7 +80,7 @@ export default function Skills() {
                 <Card3D
                   key={tile.name}
                   delay={Math.min(idx * 0.03, 0.25)}
-                  maxTilt={12}
+                  maxTilt={10}
                   glowColor={tile.color}
                   className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-4 h-full"
                 >
@@ -101,10 +103,10 @@ export default function Skills() {
               ))}
             </div>
 
-            {/* Expandable Full Tool Ecosystem 3D Card */}
+            {/* Expandable Full Tool List */}
             <div className="mt-7">
               <Card3D
-                maxTilt={5}
+                maxTilt={4}
                 glowColor="#00d4ff"
                 className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-5"
               >
@@ -112,16 +114,22 @@ export default function Skills() {
                   <div className="flex items-center gap-2.5">
                     <Wrench className="w-4 h-4 text-[#00d4ff]" aria-hidden="true" />
                     <h3 className="text-sm font-semibold text-white">
-                      Complete Resume Tool Ecosystem ({ALL_TOOLS_LIST.length} Tools)
+                      Full Toolkit ({ALL_TOOLS_LIST.length} Tools)
                     </h3>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowAllTools((prev) => !prev)}
+                    aria-expanded={showAllTools}
                     className="btn-3d btn-3d-glass text-xs !py-1.5 !px-3.5"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-[#00d4ff]" aria-hidden="true" />
-                    <span>{showAllTools ? 'Hide Full List' : 'Show All 26 Tools'}</span>
+                    <span>{showAllTools ? 'Hide List' : `View All ${ALL_TOOLS_LIST.length}`}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-[#00d4ff] transition-transform duration-200 ${
+                        showAllTools ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
 
@@ -143,10 +151,10 @@ export default function Skills() {
             </div>
           </div>
 
-          {/* Right Column: Core Competencies 3D Cards */}
+          {/* Right Column: Core Competencies */}
           <div>
             <h2 className="text-3xl sm:text-4xl font-extrabold gradient-text mb-6">
-              Core Competencies
+              How I Work
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -156,7 +164,7 @@ export default function Skills() {
                   <Card3D
                     key={comp.title}
                     delay={Math.min(idx * 0.05, 0.3)}
-                    maxTilt={9}
+                    maxTilt={7}
                     glowColor={comp.accent}
                     className="rounded-[20px] bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-5 h-full"
                   >
@@ -177,26 +185,13 @@ export default function Skills() {
                         </h3>
                       </div>
 
-                      <p className="text-xs text-[#c4c8d1] leading-relaxed">
+                      <p className="text-xs sm:text-[13px] text-[#c4c8d1] leading-relaxed">
                         {comp.description}
                       </p>
 
-                      <p className="text-xs text-[#9ca3af] leading-relaxed pt-2 mt-auto border-t border-white/[0.08]">
+                      <p className="text-xs text-[#9ca3af] leading-relaxed pt-2.5 mt-auto border-t border-white/[0.08]">
                         {comp.items.join(' · ')}
                       </p>
-
-                      <div className="pt-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })
-                          }
-                          className="btn-3d btn-3d-outline text-[11px] !py-1.5 !px-3"
-                        >
-                          <span>See In Action</span>
-                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                        </button>
-                      </div>
                     </div>
                   </Card3D>
                 );

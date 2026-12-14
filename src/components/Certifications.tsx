@@ -60,66 +60,64 @@ export default function Certifications({ onOpenResume }: CertificationsProps) {
           Certifications &amp; Credentials
         </motion.h2>
         <p className="text-center text-sm sm:text-base text-[#b3b3b3] max-w-2xl mx-auto mb-8">
-          Continuous specialization across AI Product Management, Agile Scrum, SQL, Power BI, and Lean Six Sigma.
+          Continuous learning across AI Product Management, Agile Scrum, SQL, Power BI, and Lean Six Sigma.
         </p>
 
-        {/* 3D Category Filter Buttons */}
-        <div
-          className="flex flex-wrap items-center justify-center gap-3 mb-10"
-          role="tablist"
-          aria-label="Filter certifications"
-        >
-          {CERT_FILTERS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={filter === tab.id}
-              onClick={() => setFilter(tab.id)}
-              className={`btn-3d text-xs sm:text-sm !py-2 !px-4 ${
-                filter === tab.id ? 'btn-3d-glass-active' : 'btn-3d-glass'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* Category Filter Buttons + Single Clean Resume Trigger */}
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
+          <div
+            className="flex flex-wrap items-center justify-center gap-2.5"
+            role="tablist"
+            aria-label="Filter certifications"
+          >
+            {CERT_FILTERS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={filter === tab.id}
+                onClick={() => setFilter(tab.id)}
+                className={`btn-3d text-xs sm:text-sm !py-2 !px-4 ${
+                  filter === tab.id ? 'btn-3d-glass-active' : 'btn-3d-glass'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenResume}
+            className="btn-3d btn-3d-outline text-xs sm:text-sm !py-2 !px-4"
+          >
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>View Full Resume</span>
+          </button>
         </div>
 
-        {/* 3D Animated Certifications Grid */}
+        {/* Clean Certifications Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {visibleCerts.map((cert, idx) => (
             <Card3D
               key={cert.title}
               delay={Math.min(idx * 0.04, 0.28)}
-              maxTilt={10}
+              maxTilt={8}
               glowColor={CATEGORY_GLOW[cert.category]}
               className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-5 h-full"
             >
-              <div className="flex flex-col justify-between gap-4 h-full">
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00d4ff]/20 to-[#9d4edd]/20 border border-white/15 flex items-center justify-center text-[#00d4ff] shrink-0">
-                    <Award className="w-5 h-5" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm sm:text-base font-semibold text-white leading-snug">
-                      {cert.title}
-                    </h3>
-                    <p className="text-xs text-[#9ca3af] mt-1.5">
-                      {CATEGORY_LABEL[cert.category]}
-                      {cert.issuer ? ` · ${cert.issuer}` : ''}
-                    </p>
-                  </div>
+              <div className="flex items-start gap-3.5 h-full">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00d4ff]/20 to-[#9d4edd]/20 border border-white/15 flex items-center justify-center text-[#00d4ff] shrink-0">
+                  <Award className="w-5 h-5" aria-hidden="true" />
                 </div>
-
-                <div>
-                  <button
-                    type="button"
-                    onClick={onOpenResume}
-                    className="btn-3d btn-3d-glass text-[11px] !py-1.5 !px-3"
-                  >
-                    <FileText className="w-3 h-3 text-[#00d4ff]" aria-hidden="true" />
-                    <span>View in Resume</span>
-                  </button>
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-semibold text-white leading-snug">
+                    {cert.title}
+                  </h3>
+                  <p className="text-xs text-[#9ca3af] mt-1.5">
+                    {CATEGORY_LABEL[cert.category]}
+                    {cert.issuer ? ` · ${cert.issuer}` : ''}
+                  </p>
                 </div>
               </div>
             </Card3D>

@@ -40,7 +40,7 @@ function buildResumeReply(query: string): {
 
   if (q.includes('resume') || q.includes('cv') || q.includes('pdf') || q.includes('download')) {
     return {
-      text: `You can preview or download ${PROFILE.name}'s full PDF resume right here. It covers 9+ years of experience, Power BI, SQL, Python, AI Product Management, and 14 certifications.`,
+      text: `You can preview or download ${PROFILE.name}'s full resume right here. It covers his 9+ years across analytics and Agile delivery, Power BI, SQL, Python, AI product work, and 14 certifications.`,
       action: { label: 'Open Resume PDF', openResume: true },
     };
   }
@@ -54,9 +54,9 @@ function buildResumeReply(query: string): {
     q.includes('l&t') ||
     q.includes('kartik')
   ) {
-    const summary = EXPERIENCES.map((e) => `${e.role} at ${e.company} (${e.period})`).join('; ');
+    const summary = EXPERIENCES.map((e) => `${e.role} at ${e.company} (${e.period})`).join(', ');
     return {
-      text: `Suraj has 9+ years of experience including 3+ years in Agile Product Delivery: ${summary}. Highlights include serving 500+ Power BI users, cutting reporting turnaround by ~30%, and lifting sprint velocity by 25%.`,
+      text: `Suraj brings 9+ years of experience, including 3+ years in Agile product delivery: ${summary}. Along the way he has built Power BI suites for 500+ users, cut reporting turnaround by ~30%, and lifted sprint velocity by 25%.`,
       action: { label: 'Jump to Experience', target: 'experience' },
     };
   }
@@ -70,8 +70,8 @@ function buildResumeReply(query: string): {
   ) {
     const names = PROJECTS.map((p) => p.title).join(', ');
     return {
-      text: `Key initiatives include ${names}. For DPMS & Aquaview, Suraj defined product KPIs and delivered single-click executive visibility into site-level execution.`,
-      action: { label: 'Explore Projects', target: 'projects' },
+      text: `Some of Suraj's standout work includes ${names}. You can also explore his interactive Aquaview GIS walkthrough, clickable 11-screen DPMS mobile app, and live Power BI dashboards in the showcase.`,
+      action: { label: 'Explore Live Showcase', target: 'product-showcase' },
     };
   }
 
@@ -85,7 +85,7 @@ function buildResumeReply(query: string): {
     q.includes('agile')
   ) {
     return {
-      text: `Suraj specializes in Product Management (PRDs, RICE, MoSCoW, Agile Scrum), Product Analytics (Power BI, expert SQL, Python Pandas & Matplotlib, Mixpanel, Amplitude, GA4, A/B Testing), and AI Product Management (LLMs, RAG, AI Agents, Prompt Engineering), plus ${ALL_TOOLS_LIST.length} tools including Figma, Miro, Jira, and Google AI Studio.`,
+      text: `Suraj combines Product Management (PRDs, RICE, MoSCoW, Scrum), Product Analytics (Power BI, SQL, Python with Pandas and Matplotlib, Mixpanel, Amplitude, GA4, A/B testing), and practical AI product workflows (LLMs, RAG, agents), plus ${ALL_TOOLS_LIST.length} everyday tools like Figma, Miro, Jira, and Google AI Studio.`,
       action: { label: 'View Skills & Tools', target: 'skills' },
     };
   }
@@ -98,16 +98,16 @@ function buildResumeReply(query: string): {
     q.includes('college') ||
     q.includes('university')
   ) {
-    const edus = EDUCATION.map((e) => `${e.degree} — ${e.institution} (${e.period})`).join(' and ');
+    const edus = EDUCATION.map((e) => `${e.degree} from ${e.institution} (${e.period})`).join(' and a ');
     return {
-      text: `Education: ${edus}.`,
+      text: `Suraj holds a ${edus}.`,
       action: { label: 'View About & Education', target: 'about' },
     };
   }
 
   if (q.includes('cert') || q.includes('scrum') || q.includes('six sigma') || q.includes('pmi')) {
     return {
-      text: `Suraj holds ${CERTIFICATIONS.length} certifications, including Product Management for AI & Data Science, Scrum Master (PSM), SQL for Data Analysis, Power BI, Gen AI for Productivity, Lean Six Sigma, and Atlassian Agile Project Management.`,
+      text: `Suraj has earned ${CERTIFICATIONS.length} certifications spanning AI & Data Science Product Management, Professional Scrum Master (PSM), SQL, Power BI, Lean Six Sigma, and Atlassian Agile Project Management.`,
       action: { label: 'See All 14 Certifications', target: 'certifications' },
     };
   }
@@ -122,19 +122,19 @@ function buildResumeReply(query: string): {
     q.includes('location')
   ) {
     return {
-      text: `You can reach ${PROFILE.name} in ${PROFILE.location} at ${PROFILE.phone} or ${PROFILE.email}.`,
+      text: `You can reach ${PROFILE.name} in ${PROFILE.location} at ${PROFILE.phone} or email him directly at ${PROFILE.email}.`,
       action: { label: 'Go to Contact Form', target: 'contact' },
     };
   }
 
   if (q.includes('hi') || q.includes('hello') || q.includes('hey')) {
     return {
-      text: `${DEFAULT_GREETING}. Ask me about Suraj Kumar's experience, skills, Power BI & Aquaview projects, education, certifications, or contact details!`,
+      text: `${DEFAULT_GREETING}. Feel free to ask about Suraj's background, Power BI dashboards, DPMS and Aquaview products, certifications, or how to get in touch.`,
     };
   }
 
   return {
-    text: `${PROFILE.name} is an ${PROFILE.role} with 9+ years of experience in Power BI, SQL, Python, Agile Delivery, and AI Product Management. Try asking about Experience, Skills, Projects, Education, Certifications, or Resume!`,
+    text: `${PROFILE.name} is an ${PROFILE.role} with 9+ years of experience across Power BI, SQL, Python, Agile delivery, and practical AI products. Try asking about his experience, projects, tools, or resume.`,
     action: { label: 'Preview Resume PDF', openResume: true },
   };
 }

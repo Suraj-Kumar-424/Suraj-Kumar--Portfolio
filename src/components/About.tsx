@@ -18,12 +18,6 @@ import Card3D from './Card3D';
 
 const PILLAR_ICONS = [BarChart3, Kanban, BrainCircuit];
 
-const PILLAR_ACTIONS = [
-  { label: 'Explore Analytics', target: 'skills' },
-  { label: 'View Experience', target: 'experience' },
-  { label: 'See AI Capabilities', target: 'skills' },
-];
-
 export default function About() {
   const [downloaded, setDownloaded] = useState(false);
 
@@ -38,7 +32,10 @@ export default function About() {
   };
 
   return (
-    <section id="about" className="relative z-10 w-full py-24 bg-[#0d1018]/58 backdrop-blur-[2px] border-t border-white/[0.08]">
+    <section
+      id="about"
+      className="relative z-10 w-full py-24 bg-[#0d1018]/58 backdrop-blur-[2px] border-t border-white/[0.08]"
+    >
       <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <motion.h2
           initial={{ opacity: 0, y: 24 }}
@@ -118,7 +115,7 @@ export default function About() {
                       onClick={() => scrollTo('contact')}
                       className="btn-3d btn-3d-outline w-full text-xs sm:text-sm !py-2"
                     >
-                      <span>Let&apos;s Connect</span>
+                      <span>Get in Touch</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
@@ -127,107 +124,87 @@ export default function About() {
             </div>
           </div>
 
-          {/* Right Column: Who I Am, 3 Pillars, Education */}
+          {/* Right Column: Story, 3 Focus Areas, Education */}
           <div className="lg:col-span-8 flex flex-col gap-6">
             <Card3D
               maxTilt={3}
               glowColor="#00d4ff"
-              className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-6"
+              className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-6 sm:p-7"
             >
-              <h3 className="text-2xl font-bold text-[#00d4ff] mb-3">Who I Am</h3>
-              <p className="text-[#c4c8d1] leading-[1.75] text-sm sm:text-base">
-                {PROFILE.summary}
-              </p>
-              <div className="flex flex-wrap items-center gap-3 mt-5">
+              <h3 className="text-xl sm:text-2xl font-bold text-[#00d4ff] mb-3.5">My Story</h3>
+              <div className="space-y-3.5 text-[#c8cdd6] leading-[1.75] text-sm sm:text-base">
+                {PROFILE.aboutStory.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-3 mt-6">
                 <button
                   type="button"
                   onClick={() => scrollTo('experience')}
                   className="btn-3d btn-3d-outline text-xs sm:text-sm !py-2 !px-4"
                 >
-                  <span>Career Timeline</span>
+                  <span>See Career Journey</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => scrollTo('projects')}
+                  onClick={() => scrollTo('product-showcase')}
                   className="btn-3d btn-3d-glass text-xs sm:text-sm !py-2 !px-4"
                 >
-                  <span>Key Initiatives</span>
+                  <span>Browse Live Work</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#00d4ff]" aria-hidden="true" />
                 </button>
               </div>
             </Card3D>
 
-            {/* 3 Highlight 3D Cards */}
+            {/* 3 Focus Area Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {PROFILE.pillars.map((pillar, idx) => {
                 const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
-                const action = PILLAR_ACTIONS[idx % PILLAR_ACTIONS.length];
                 return (
                   <Card3D
                     key={pillar.title}
                     delay={idx * 0.08}
-                    maxTilt={10}
+                    maxTilt={8}
                     glowColor={idx === 1 ? '#9d4edd' : '#00d4ff'}
-                    className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-5 text-center h-full"
+                    className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-5 h-full"
                   >
-                    <div className="flex flex-col items-center h-full">
-                      <div className="w-12 h-12 rounded-xl bg-[#00d4ff]/12 border border-[#00d4ff]/30 flex items-center justify-center text-[#00d4ff] mb-3.5 shadow-[0_6px_16px_rgba(0,212,255,0.2)]">
-                        <Icon className="w-6 h-6" aria-hidden="true" />
+                    <div className="flex flex-col items-start h-full">
+                      <div className="w-11 h-11 rounded-xl bg-[#00d4ff]/12 border border-[#00d4ff]/30 flex items-center justify-center text-[#00d4ff] mb-3.5">
+                        <Icon className="w-5 h-5" aria-hidden="true" />
                       </div>
                       <h4 className="text-base font-semibold text-white mb-2">{pillar.title}</h4>
-                      <p className="text-xs sm:text-sm text-[#b3b3b3] leading-relaxed mb-4">
+                      <p className="text-xs sm:text-sm text-[#b3b3b3] leading-relaxed">
                         {pillar.desc}
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => scrollTo(action.target)}
-                        className="btn-3d btn-3d-glass mt-auto text-xs !py-1.5 !px-3.5"
-                      >
-                        <span>{action.label}</span>
-                        <ArrowRight className="w-3 h-3 text-[#00d4ff]" aria-hidden="true" />
-                      </button>
                     </div>
                   </Card3D>
                 );
               })}
             </div>
 
-            {/* Education 3D Cards */}
+            {/* Education Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               {EDUCATION.map((edu, idx) => (
                 <Card3D
                   key={edu.degree}
                   delay={idx * 0.1}
-                  maxTilt={8}
+                  maxTilt={7}
                   glowColor="#9d4edd"
                   className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-5 h-full"
                 >
-                  <div className="flex flex-col h-full justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                      <div className="w-11 h-11 rounded-xl bg-[#9d4edd]/15 border border-[#9d4edd]/35 flex items-center justify-center text-[#c084fc] shrink-0">
-                        <GraduationCap className="w-5 h-5" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-semibold text-white text-sm sm:text-base leading-snug">
-                          {edu.degree}
-                        </p>
-                        <p className="text-xs sm:text-sm text-[#b3b3b3] mt-1">{edu.institution}</p>
-                        <p className="text-xs font-mono tabular-nums text-[#00d4ff] mt-1.5">
-                          {edu.period}
-                        </p>
-                      </div>
+                  <div className="flex items-start gap-4">
+                    <div className="w-11 h-11 rounded-xl bg-[#9d4edd]/15 border border-[#9d4edd]/35 flex items-center justify-center text-[#c084fc] shrink-0">
+                      <GraduationCap className="w-5 h-5" aria-hidden="true" />
                     </div>
-
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => scrollTo('certifications')}
-                        className="btn-3d btn-3d-glass text-xs !py-1.5 !px-3.5"
-                      >
-                        <span>View Certifications</span>
-                        <ArrowRight className="w-3 h-3 text-[#c084fc]" aria-hidden="true" />
-                      </button>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-white text-sm sm:text-base leading-snug">
+                        {edu.degree}
+                      </p>
+                      <p className="text-xs sm:text-sm text-[#b3b3b3] mt-1">{edu.institution}</p>
+                      <p className="text-xs font-mono tabular-nums text-[#00d4ff] mt-1.5">
+                        {edu.period}
+                      </p>
                     </div>
                   </div>
                 </Card3D>

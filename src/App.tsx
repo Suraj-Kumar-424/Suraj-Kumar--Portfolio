@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -9,49 +9,24 @@ import ProductShowcase from './components/ProductShowcase';
 import Certifications from './components/Certifications';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import ChatBot from './components/ChatBot';
 import CursorRing from './components/CursorRing';
 import ResumeModal from './components/ResumeModal';
 
 export default function App() {
   const [resumeOpen, setResumeOpen] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = true;
-    video.defaultMuted = true;
-    const playPromise = video.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        // Retry on first pointer interaction if autoplay was paused
-        const resume = () => {
-          video.muted = true;
-          video.play().catch(() => {});
-        };
-        window.addEventListener('pointerdown', resume, { once: true });
-      });
-    }
-  }, []);
 
   return (
-    <div className="relative min-h-screen w-full bg-transparent text-white flex flex-col items-center">
-      {/* Full-Screen Looping Underwater Aquarium Video Background */}
+    <div className="relative min-h-screen w-full bg-[#0a0c12] text-white flex flex-col items-center">
+      {/* Clean Dark Ambient Grid Background */}
       <div className="bg-animation" aria-hidden="true">
-        <video
-          ref={videoRef}
-          key="bg-aquarium-v1"
-          src="/assets/aistudio/bg_aquarium.mp4"
-          poster="/assets/aistudio/bg_aquarium_poster.jpg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          className="w-full h-full object-cover"
+        <div className="circuit" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 55% at 20% 10%, rgba(0, 212, 255, 0.09), transparent 65%), radial-gradient(ellipse 65% 50% at 85% 85%, rgba(157, 78, 221, 0.1), transparent 65%)',
+          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#060c16]/18 via-[#08101c]/24 to-[#060c16]/38" />
       </div>
 
       {/* 3D Cursor Ring */}
@@ -74,9 +49,6 @@ export default function App() {
 
       {/* Footer */}
       <Footer />
-
-      {/* Left-Side Animated 3D Chatbot */}
-      <ChatBot onOpenResume={() => setResumeOpen(true)} />
 
       {/* Embedded Attached Resume PDF Viewer Modal */}
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />

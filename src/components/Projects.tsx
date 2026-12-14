@@ -25,7 +25,7 @@ export default function Projects() {
           Key Product Initiatives &amp; Projects
         </motion.h2>
         <p className="text-center text-sm sm:text-base text-[#b3b3b3] max-w-2xl mx-auto mb-12">
-          Flagship analytics platforms, experimentation programs, and enterprise BI systems delivered across product and operations teams.
+          Selected analytics suites, experimentation programs, and operational products I have helped shape and deliver.
         </p>
 
         {/* 3D Animated Accordion Stack */}
@@ -147,7 +147,7 @@ export default function Projects() {
                             }
                             className="btn-3d btn-3d-primary text-xs !py-2 !px-4"
                           >
-                            <span>Discuss This Initiative</span>
+                            <span>Ask Me About This Project</span>
                             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         </div>

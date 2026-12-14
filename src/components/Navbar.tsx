@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { label: 'Skills', id: 'skills' },
   { label: 'Experience', id: 'experience' },
   { label: 'Projects', id: 'projects' },
+  { label: 'Case Studies', id: 'case-studies' },
   { label: 'Contact', id: 'contact' },
 ];
 
@@ -21,12 +22,22 @@ export default function Navbar(_props: NavbarProps) {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 40);
-      const sectionIds = ['home', 'about', 'skills', 'experience', 'projects', 'certifications', 'contact'];
+      const sectionIds = [
+        'home',
+        'about',
+        'skills',
+        'experience',
+        'projects',
+        'product-showcase',
+        'case-studies',
+        'certifications',
+        'contact',
+      ];
       const scrollPos = window.scrollY + 180;
       for (let i = sectionIds.length - 1; i >= 0; i--) {
         const el = document.getElementById(sectionIds[i]);
         if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(sectionIds[i]);
+          setActiveSection(sectionIds[i] === 'product-showcase' ? 'projects' : sectionIds[i]);
           break;
         }
       }

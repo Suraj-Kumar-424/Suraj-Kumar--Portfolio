@@ -412,3 +412,84 @@ export const ALL_TOOLS_LIST = [
   'Google Gemini',
   'Perplexity',
 ];
+
+export interface CaseStudyItem {
+  id: string;
+  number: string;
+  title: string;
+  goal: string;
+  dataSignal: string;
+  managementInsight: string;
+  actionImplemented: string;
+  outcome: string;
+  accent: string;
+}
+
+export const CASE_STUDY_IMAGE_PATH = '/assets/aistudio/image_c17eab7f.png';
+
+export const CASE_STUDIES: CaseStudyItem[] = [
+  {
+    id: 'pipeline-scope-control',
+    number: '01',
+    title: 'Pipeline Scope Control',
+    goal: 'Prevent excess execution and ensure compliance',
+    dataSignal: 'Node actual quantity and pipe length were approaching or exceeding assigned scope.',
+    managementInsight: 'Field execution was moving past approved quantity and variation limits without early guardrails.',
+    actionImplemented: 'Introduced scope and variation validation directly inside DPMS before excess work could be logged.',
+    outcome: 'Better Execution Control',
+    accent: '#00d4ff',
+  },
+  {
+    id: 'jmr-measurement-control',
+    number: '02',
+    title: 'JMR Measurement Control',
+    goal: 'Ensure accurate measurement and reliable billing',
+    dataSignal: 'Existing node measurements were still being edited while Joint Measurement Records (JMR) were being prepared.',
+    managementInsight: 'Uncontrolled measurement edits during JMR preparation risked distorting contractor billing.',
+    actionImplemented: 'Implemented node freeze locks, clear visual status states, and a final sign-off approval workflow.',
+    outcome: 'Improved Billing Accuracy',
+    accent: '#10b981',
+  },
+  {
+    id: 'field-accountability',
+    number: '03',
+    title: 'Field Accountability',
+    goal: 'Verify field execution and improve productivity',
+    dataSignal: 'Cross-referenced site allocation records against daily site visits and DPMS activity logs.',
+    managementInsight: 'Leadership could clearly distinguish which allocated sites were actively visited and worked versus unattended.',
+    actionImplemented: 'Rolled out structured Site Allocation and Site Visit reporting across operations teams.',
+    outcome: 'Higher Field Productivity',
+    accent: '#f97316',
+  },
+  {
+    id: 'travel-km-automation',
+    number: '04',
+    title: 'Travel & KM Automation',
+    goal: 'Reduce manual effort and improve transparency',
+    dataSignal: 'Routine check-in, site entry, and check-out logs already captured verified daily travel movement.',
+    managementInsight: 'Manual kilometer tallying and reimbursement voucher preparation was slow, repetitive, and prone to disputes.',
+    actionImplemented: 'Built automated KM calculation and periodic voucher generation directly from DPMS activity data.',
+    outcome: 'Automated Processes',
+    accent: '#38bdf8',
+  },
+  {
+    id: 'map-based-monitoring',
+    number: '05',
+    title: 'Map-Based Execution Monitoring',
+    goal: 'Gain geographical visibility of project progress',
+    dataSignal: 'Combined pipeline node and line geometry with KML/KMZ layers and Daily Progress Reports (DPR).',
+    managementInsight: 'Spreadsheet tables alone could not give management a true geographical picture of pipeline completion.',
+    actionImplemented: 'Launched Aquaview Project Map with contractor, diameter, pipe type, JMR, and scope filters.',
+    outcome: 'Real-Time Project Visibility',
+    accent: '#9d4edd',
+  },
+];
+
+export const CASE_STUDY_OUTCOMES = [
+  'Better Execution Control',
+  'Improved Billing Accuracy',
+  'Higher Field Productivity',
+  'Real-Time Project Visibility',
+  'Automated Processes',
+];
+

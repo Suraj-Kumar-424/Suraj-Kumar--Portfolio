@@ -6,6 +6,7 @@ import Skills from './components/Skills';
 import Experience from './components/Experience';
 import Projects from './components/Projects';
 import ProductShowcase from './components/ProductShowcase';
+import CaseStudies from './components/CaseStudies';
 import Certifications from './components/Certifications';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
@@ -43,6 +44,7 @@ export default function App() {
         <Experience />
         <Projects />
         <ProductShowcase />
+        <CaseStudies />
         <Certifications onOpenResume={() => setResumeOpen(true)} />
         <Contact />
       </main>

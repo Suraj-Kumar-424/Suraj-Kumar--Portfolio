@@ -493,3 +493,90 @@ export const CASE_STUDY_OUTCOMES = [
   'Automated Processes',
 ];
 
+export interface NextGenCaseStudyPillar {
+  id: string;
+  number: string;
+  shortTitle: string;
+  problemTitle: string;
+  problemDetail: string;
+  solutionTitle: string;
+  solutionDetail: string;
+  impactTitle: string;
+  impactDetail: string;
+  accent: string;
+}
+
+export const NEXT_GEN_DPMS_PDF_PATH =
+  '/assets/aistudio/DPMS_Faster_Execution_4315__1__23137707.pdf';
+
+export const NEXT_GEN_DPMS_PILLARS: NextGenCaseStudyPillar[] = [
+  {
+    id: 'live-data-layer',
+    number: '01',
+    shortTitle: 'Live Data Layer',
+    problemTitle: 'Manual reports, dashboards that are not live',
+    problemDetail:
+      'Reports are compiled by hand and are not system-generated. Dashboards are not live, so decisions run on stale data and require human intervention at every step.',
+    solutionTitle: 'One system-driven data layer: same data points for everyone',
+    solutionDetail:
+      'Live, system-generated dashboards that show what needs to be ensured today — zero manual compilation and one version of truth from site to leadership.',
+    impactTitle: 'Decisions at the speed of the field',
+    impactDetail:
+      'Lag between ground reality and management view disappears. Delays are spotted the day they start, not at the next review.',
+    accent: '#00d4ff',
+  },
+  {
+    id: 'connected-five-pillars',
+    number: '02',
+    shortTitle: 'Connected 5 Pillars',
+    problemTitle: 'Five pillars working in isolation',
+    problemDetail:
+      'Planning, Field progress, DPMS progress, Inventory check, and Billing progress all operate in separate silos — limiting execution speed.',
+    solutionTitle: 'A single Intelligence System connecting all 5 pillars',
+    solutionDetail:
+      'Plan, field, inventory, and billing talk to each other in one unified flow. Material shortfalls, progress gaps, and billing triggers link automatically.',
+    impactTitle: 'Fewer hand-offs, fewer blockers',
+    impactDetail:
+      'Inventory is ready before the crew arrives and billing follows verified progress — less waiting, less rework, and a faster cash cycle.',
+    accent: '#14b8a6',
+  },
+  {
+    id: 'boq-wise-wbs',
+    number: '03',
+    shortTitle: 'BOQ-Wise WBS',
+    problemTitle: 'No BOQ-wise WBS: a foundational absence',
+    problemDetail:
+      'Without a BOQ-linked Work Breakdown Structure (WBS), there is no reliable baseline to map progress against — causing BOQ/WBS mismatches.',
+    solutionTitle: 'Foundation clarity: BOQ-wise WBS with progress mapping',
+    solutionDetail:
+      'Every BOQ item is tied directly to a WBS activity, and field progress maps to it automatically for a clear project baseline from day one.',
+    impactTitle: 'Progress you can trust and bill',
+    impactDetail:
+      'Accurate percentage complete, clean measurement, and a firm baseline — teams stop debating numbers and start fixing real execution gaps.',
+    accent: '#f59e0b',
+  },
+  {
+    id: 'ai-intelligence-layer',
+    number: '04',
+    shortTitle: 'AI Intelligence',
+    problemTitle: 'No intelligence on top of the data',
+    problemDetail:
+      'Even with operational data available, teams only react after delays occur. Nobody warns leadership early about slippage, bottlenecks, or at-risk packages.',
+    solutionTitle: 'AI Intelligence with access to all data',
+    solutionDetail:
+      'AI works across planning, field, inventory, and billing data to flag risks early, pinpoint root causes, and recommend corrective action.',
+    impactTitle: 'Delay mitigation, productivity, cost savings',
+    impactDetail:
+      'Delays are mitigated before they happen — enabling faster project execution, higher field productivity, and lower overall project cost.',
+    accent: '#a855f7',
+  },
+];
+
+export const NEXT_GEN_DPMS_FORMULA = [
+  'Live Data',
+  'Connected Pillars',
+  'BOQ-WBS Foundation',
+  'AI Intelligence',
+];
+
+

@@ -16,8 +16,9 @@ var DEFAULT_FROM_EMAIL = 'Portfolio Contact <onboarding@resend.dev>';
 var RESEND_ENDPOINT = 'https://api.resend.com/emails';
 var SHEET_MESSAGES = 'Messages';
 var SHEET_ERRORS = 'Error_Logs';
-var MAX_IMMEDIATE_RETRIES = 3;
+var MAX_IMMEDIATE_RETRIES = 2;
 var MAX_TOTAL_RETRIES = 5;
+var cachedSpreadsheet_ = null;
 
 /**
  * HTTP POST handler for the portfolio Contact Form.
@@ -472,8 +473,8 @@ function sendViaResendWithRetry_(config, emailPayload, messageId, context) {
     }
 
     if (attempt < MAX_IMMEDIATE_RETRIES) {
-      // Exponential backoff: 1.5s, then 3.5s
-      Utilities.sleep(attempt === 1 ? 1500 : 3500);
+      // Short live backoff (background trigger handles longer retries)
+      Utilities.sleep(700);
     }
   }
 
@@ -486,10 +487,14 @@ function sendViaResendWithRetry_(config, emailPayload, messageId, context) {
  * ========================================================================== */
 
 function getSpreadsheet_() {
+  if (cachedSpreadsheet_) {
+    return cachedSpreadsheet_;
+  }
   var props = PropertiesService.getScriptProperties();
   var sheetId = (props.getProperty('SPREADSHEET_ID') || '').trim();
   if (sheetId) {
-    return SpreadsheetApp.openById(sheetId);
+    cachedSpreadsheet_ = SpreadsheetApp.openById(sheetId);
+    return cachedSpreadsheet_;
   }
   var active = SpreadsheetApp.getActiveSpreadsheet();
   if (!active) {
@@ -497,7 +502,8 @@ function getSpreadsheet_() {
       'No bound Google Sheet found. Either open Extensions -> Apps Script from your Google Sheet, or set SPREADSHEET_ID in Script Properties.'
     );
   }
-  return active;
+  cachedSpreadsheet_ = active;
+  return cachedSpreadsheet_;
 }
 
 function getOrCreateSheet_(name, headers) {

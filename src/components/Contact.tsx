@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
@@ -20,16 +20,6 @@ interface FormErrors {
   name?: string;
   email?: string;
   message?: string;
-}
-
-interface SentMailReceipt {
-  to: string;
-  senderName: string;
-  senderEmail: string;
-  subject: string;
-  message: string;
-  submittedAt: string;
-  messageId?: string;
 }
 
 interface ContactApiResponse {
@@ -75,13 +65,37 @@ function formatSubmissionTimestamp(date: Date): string {
 async function fetchJsonWithRetry(
   url: string,
   init: RequestInit,
-  maxAttempts = 2
+  options: { maxAttempts?: number; timeoutMs?: number; externalSignal?: AbortSignal } = {}
 ): Promise<{ ok: boolean; data: ContactApiResponse }> {
+  const maxAttempts = options.maxAttempts ?? 1;
+  const timeoutMs = options.timeoutMs ?? 8000;
   let lastError: unknown = null;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    let timedOut = false;
+
+    const onExternalAbort = () => controller.abort();
+    if (options.externalSignal) {
+      if (options.externalSignal.aborted) {
+        throw new Error('Request cancelled');
+      }
+      options.externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+
+    const timerId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+
     try {
-      const response = await fetch(url, init);
+      const response = await fetch(url, {
+        ...init,
+        redirect: 'follow',
+        signal: controller.signal,
+      });
+      window.clearTimeout(timerId);
+
       let data: ContactApiResponse = {};
       try {
         data = (await response.json()) as ContactApiResponse;
@@ -93,11 +107,23 @@ async function fetchJsonWithRetry(
       }
       lastError = new Error(data.message || `HTTP ${response.status}`);
     } catch (err) {
+      window.clearTimeout(timerId);
+      if (timedOut) {
+        const timeoutErr = new Error('TIMEOUT');
+        throw timeoutErr;
+      }
+      if (options.externalSignal?.aborted) {
+        throw new Error('CANCELLED');
+      }
       lastError = err;
+    } finally {
+      if (options.externalSignal) {
+        options.externalSignal.removeEventListener('abort', onExternalAbort);
+      }
     }
 
     if (attempt < maxAttempts) {
-      await new Promise((resolve) => window.setTimeout(resolve, 1200 * attempt));
+      await new Promise((resolve) => window.setTimeout(resolve, 500));
     }
   }
 
@@ -112,11 +138,25 @@ export default function Contact() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
   const [statusMessage, setStatusMessage] = useState('');
-  const [sentReceipt, setSentReceipt] = useState<SentMailReceipt | null>(null);
   const [fallbackMailto, setFallbackMailto] = useState('');
   const [fallbackGmailUrl, setFallbackGmailUrl] = useState('');
   const [actionFeedback, setActionFeedback] = useState('');
   const [downloaded, setDownloaded] = useState(false);
+  const [isSlowSend, setIsSlowSend] = useState(false);
+  const activeRequestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      activeRequestRef.current?.abort();
+    };
+  }, []);
+
+  const clearSentNotice = () => {
+    if (submitStatus === 'sent') {
+      setSubmitStatus('idle');
+      setStatusMessage('');
+    }
+  };
 
   const showFeedback = (msg: string) => {
     setActionFeedback(msg);
@@ -203,61 +243,72 @@ export default function Contact() {
 
     setErrors({});
     setSubmitStatus('sending');
+    setIsSlowSend(false);
     setStatusMessage('');
-    setSentReceipt(null);
     setFallbackMailto(buildMailtoHref(fullEmailSubject, formattedBody));
     setFallbackGmailUrl(buildGmailComposeHref(fullEmailSubject, formattedBody));
 
-    try {
-      const { ok, data } = APPS_SCRIPT_URL
-        ? await fetchJsonWithRetry(
-            APPS_SCRIPT_URL,
-            {
-              method: 'POST',
-              // text/plain avoids CORS preflight issues with Google Apps Script Web Apps
-              headers: {
-                'Content-Type': 'text/plain;charset=utf-8',
-              },
-              body: JSON.stringify({
-                name: trimmedName,
-                email: trimmedEmail,
-                subject: trimmedTopic,
-                message: trimmedMessage,
-                submittedAt,
-                sourceUrl: pageUrl,
-                sourceLabel,
-                _honey: '',
-              }),
-            },
-            2
-          )
-        : await fetchJsonWithRetry(
-            `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`,
-            {
-              method: 'POST',
-              referrerPolicy: 'origin',
-              headers: {
-                'Content-Type': 'application/json',
-                Accept: 'application/json',
-              },
-              body: JSON.stringify({
-                _subject: fullEmailSubject,
-                _replyto: trimmedEmail,
-                _template: 'table',
-                _captcha: 'false',
-                _url: pageUrl,
-                _honey: '',
-                'Sender Name': trimmedName,
-                'Sender Email': trimmedEmail,
-                Subject: trimmedTopic,
-                Message: trimmedMessage,
-                'Submitted On': submittedAt,
-                Source: sourceLabel,
-              }),
-            },
-            2
-          );
+    activeRequestRef.current?.abort();
+    const requestController = new AbortController();
+    activeRequestRef.current = requestController;
+    const slowTimer = window.setTimeout(() => setIsSlowSend(true), 2500);
 
+    try {
+      let result: { ok: boolean; data: ContactApiResponse };
+
+      if (APPS_SCRIPT_URL) {
+        result = await fetchJsonWithRetry(
+          APPS_SCRIPT_URL,
+          {
+            method: 'POST',
+            // text/plain avoids CORS preflight latency with Google Apps Script Web Apps
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8',
+            },
+            body: JSON.stringify({
+              name: trimmedName,
+              email: trimmedEmail,
+              subject: trimmedTopic,
+              message: trimmedMessage,
+              submittedAt,
+              sourceUrl: pageUrl,
+              sourceLabel,
+              _honey: '',
+            }),
+          },
+          { maxAttempts: 2, timeoutMs: 10000, externalSignal: requestController.signal }
+        );
+      } else {
+        // FormData avoids the CORS OPTIONS preflight round-trip for faster delivery
+        const formData = new FormData();
+        formData.append('_subject', fullEmailSubject);
+        formData.append('_replyto', trimmedEmail);
+        formData.append('_template', 'table');
+        formData.append('_captcha', 'false');
+        formData.append('_url', pageUrl);
+        formData.append('_honey', '');
+        formData.append('Sender Name', trimmedName);
+        formData.append('Sender Email', trimmedEmail);
+        formData.append('Subject', trimmedTopic);
+        formData.append('Message', trimmedMessage);
+        formData.append('Submitted On', submittedAt);
+        formData.append('Source', sourceLabel);
+
+        result = await fetchJsonWithRetry(
+          `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`,
+          {
+            method: 'POST',
+            referrerPolicy: 'origin',
+            headers: {
+              Accept: 'application/json',
+            },
+            body: formData,
+          },
+          { maxAttempts: 1, timeoutMs: 8000, externalSignal: requestController.signal }
+        );
+      }
+
+      const { ok, data } = result;
       const apiMessage = String(data.message ?? '');
       const isSuccess =
         ok && (data.success === true || String(data.success).toLowerCase() === 'true');
@@ -275,21 +326,7 @@ export default function Contact() {
 
       if (isSuccess) {
         setSubmitStatus('sent');
-        setStatusMessage(
-          data.queuedForRetry
-            ? apiMessage ||
-                `Your message was saved safely in Google Sheets and queued for automatic email retry to ${RECIPIENT_EMAIL}.`
-            : apiMessage || `Properly formatted email delivered to ${RECIPIENT_EMAIL}.`
-        );
-        setSentReceipt({
-          to: RECIPIENT_EMAIL,
-          senderName: trimmedName,
-          senderEmail: trimmedEmail,
-          subject: trimmedTopic,
-          message: trimmedMessage,
-          submittedAt,
-          messageId: data.messageId,
-        });
+        setStatusMessage('The form was submitted successfully.');
         setName('');
         setEmail('');
         setSubject('');
@@ -304,11 +341,24 @@ export default function Contact() {
         apiMessage ||
           `Automatic delivery could not complete right now. Send this pre-formatted email directly to ${RECIPIENT_EMAIL} below.`
       );
-    } catch {
+    } catch (err) {
+      const errCode = err instanceof Error ? err.message : '';
+      if (errCode === 'CANCELLED') {
+        setSubmitStatus('idle');
+        return;
+      }
       setSubmitStatus('error');
       setStatusMessage(
-        `Network issue while sending automatically. Use Gmail or your email app below to send the formatted message straight to ${RECIPIENT_EMAIL}.`
+        errCode === 'TIMEOUT'
+          ? `The mail server took longer than expected to respond. You can try again or send your pre-formatted email instantly via Gmail to ${RECIPIENT_EMAIL} below.`
+          : `Network issue while sending automatically. Use Gmail or your email app below to send the formatted message straight to ${RECIPIENT_EMAIL}.`
       );
+    } finally {
+      window.clearTimeout(slowTimer);
+      setIsSlowSend(false);
+      if (activeRequestRef.current === requestController) {
+        activeRequestRef.current = null;
+      }
     }
   };
 
@@ -452,6 +502,7 @@ export default function Contact() {
                   placeholder=" "
                   value={name}
                   onChange={(e) => {
+                    clearSentNotice();
                     setName(e.target.value);
                     if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                   }}
@@ -472,6 +523,7 @@ export default function Contact() {
                   placeholder=" "
                   value={email}
                   onChange={(e) => {
+                    clearSentNotice();
                     setEmail(e.target.value);
                     if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                   }}
@@ -491,7 +543,10 @@ export default function Contact() {
                   maxLength={120}
                   placeholder=" "
                   value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
+                  onChange={(e) => {
+                    clearSentNotice();
+                    setSubject(e.target.value);
+                  }}
                   className="floating-input"
                 />
                 <label htmlFor="contact-subject" className="floating-label">
@@ -508,6 +563,7 @@ export default function Contact() {
                   placeholder=" "
                   value={message}
                   onChange={(e) => {
+                    clearSentNotice();
                     setMessage(e.target.value);
                     if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
                   }}
@@ -529,35 +585,10 @@ export default function Contact() {
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    className="rounded-xl bg-emerald-500/12 border border-emerald-400/35 p-4 text-xs sm:text-sm text-emerald-200 space-y-2.5"
+                    className="flex items-center gap-2.5 rounded-xl bg-emerald-500/12 border border-emerald-400/35 px-4 py-3.5 text-sm font-semibold text-emerald-300"
                   >
-                    <div className="flex items-start gap-2.5 font-semibold text-emerald-300">
-                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>{statusMessage}</span>
-                    </div>
-
-                    {sentReceipt && (
-                      <div className="rounded-lg bg-black/30 border border-emerald-400/20 p-3 space-y-1 text-xs text-[#d4d8e0]">
-                        <p>
-                          <span className="text-[#9ca3af]">To:</span>{' '}
-                          <span className="text-[#00d4ff] font-medium">{sentReceipt.to}</span>
-                        </p>
-                        <p>
-                          <span className="text-[#9ca3af]">From:</span> {sentReceipt.senderName}{' '}
-                          &lt;{sentReceipt.senderEmail}&gt;
-                        </p>
-                        <p>
-                          <span className="text-[#9ca3af]">Subject:</span> {sentReceipt.subject}
-                        </p>
-                        <p className="pt-1 text-white whitespace-pre-wrap break-words">
-                          {sentReceipt.message}
-                        </p>
-                        <p className="pt-1 text-[11px] font-mono text-[#9ca3af]">
-                          Sent on {sentReceipt.submittedAt}
-                          {sentReceipt.messageId ? ` · Ref: ${sentReceipt.messageId}` : ''}
-                        </p>
-                      </div>
-                    )}
+                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{statusMessage}</span>
                   </motion.div>
                 )}
 
@@ -649,7 +680,9 @@ export default function Contact() {
                 {submitStatus === 'sending' ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>Sending to {RECIPIENT_EMAIL}...</span>
+                    <span>
+                      {isSlowSend ? 'Still connecting — almost there...' : `Sending to ${RECIPIENT_EMAIL}...`}
+                    </span>
                   </>
                 ) : (
                   <>

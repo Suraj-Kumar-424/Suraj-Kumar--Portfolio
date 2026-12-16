@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+import { Eye } from 'lucide-react';
 import { PROFILE } from '../data/resumeData';
 
 interface NavbarProps {
   onOpenResume?: () => void;
+  isOwner?: boolean;
+  viewCount?: number;
+  onOpenViews?: () => void;
 }
 
 const NAV_ITEMS = [
@@ -15,7 +19,7 @@ const NAV_ITEMS = [
   { label: 'Contact', id: 'contact' },
 ];
 
-export default function Navbar(_props: NavbarProps) {
+export default function Navbar({ isOwner = false, viewCount = 0, onOpenViews }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
 
@@ -75,7 +79,7 @@ export default function Navbar(_props: NavbarProps) {
           {PROFILE.name}
         </a>
 
-        {/* Zone 2: Desktop 3D Nav Buttons */}
+        {/* Zone 2: Desktop 3D Nav Buttons + Owner-Only Views Icon */}
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-3">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -92,8 +96,20 @@ export default function Navbar(_props: NavbarProps) {
               </button>
             );
           })}
-        </nav>
 
+          {isOwner && onOpenViews && (
+            <button
+              type="button"
+              onClick={onOpenViews}
+              title="Only visible to you: Who viewed your portfolio"
+              aria-label={`View portfolio visitors (${viewCount})`}
+              className="btn-3d btn-3d-outline text-xs sm:text-sm !py-2 !px-3.5"
+            >
+              <Eye className="w-4 h-4 text-[#00d4ff]" aria-hidden="true" />
+              <span className="font-mono">{viewCount}</span>
+            </button>
+          )}
+        </nav>
       </div>
     </motion.header>
   );

@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "PortfolioVisit": {
+      "title": "PortfolioVisit",
+      "description": "Private visitor session log capturing who viewed the portfolio, device metadata, location summary, and optional referral/contact identity. Strictly readable only by the portfolio owner.",
+      "type": "object",
+      "properties": {
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Portfolio owner email bound to this private analytics record.",
+          "maxLength": 120,
+          "pattern": "^surajkumarskc@gmail\\.com$"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Client session identifier used to deduplicate visits within one browser session.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "visitorType": {
+          "type": "string",
+          "enum": ["anonymous", "referral", "contact"],
+          "description": "How the visitor was identified."
+        },
+        "visitorName": {
+          "type": "string",
+          "description": "Display name if identified via referral tag or contact form, otherwise Anonymous Visitor.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "visitorEmail": {
+          "type": "string",
+          "description": "Optional email address if the visitor submitted the contact form.",
+          "maxLength": 180
+        },
+        "companyOrTag": {
+          "type": "string",
+          "description": "Optional referral or UTM campaign label (e.g., from ?ref=Company).",
+          "maxLength": 120
+        },
+        "locationLabel": {
+          "type": "string",
+          "description": "Approximate city/region/country or timezone label of the visitor.",
+          "maxLength": 140
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA timezone reported by the visitor browser.",
+          "maxLength": 80
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["Desktop", "Mobile", "Tablet", "Unknown"],
+          "description": "Device form factor."
+        },
+        "browser": {
+          "type": "string",
+          "description": "Browser name.",
+          "maxLength": 60
+        },
+        "os": {
+          "type": "string",
+          "description": "Operating system name.",
+          "maxLength": 60
+        },
+        "referrer": {
+          "type": "string",
+          "description": "Referring domain or Direct.",
+          "maxLength": 240
+        },
+        "landingPath": {
+          "type": "string",
+          "description": "Landing path and query string viewed.",
+          "maxLength": 240
+        },
+        "language": {
+          "type": "string",
+          "description": "Browser locale.",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned timestamp (request.time)."
+        }
+      },
+      "required": [
+        "ownerEmail",
+        "sessionId",
+        "visitorType",
+        "visitorName",
+        "visitorEmail",
+        "companyOrTag",
+        "locationLabel",
+        "timezone",
+        "deviceType",
+        "browser",
+        "os",
+        "referrer",
+        "landingPath",
+        "language",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/portfolio_visits/{visitId}": {
+      "schema": {
+        "$ref": "#/entities/PortfolioVisit"
+      },
+      "description": "Write-once visitor logs created by portfolio visitors; read, list, and delete restricted strictly to verified owner surajkumarskc@gmail.com."
+    }
+  }
+}

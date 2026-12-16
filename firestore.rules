@@ -1,0 +1,113 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 8 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'surajkumarskc@gmail.com';
+    }
+
+    function isValidPortfolioVisit(data) {
+      return data.keys().hasAll([
+          'ownerEmail',
+          'sessionId',
+          'visitorType',
+          'visitorName',
+          'visitorEmail',
+          'companyOrTag',
+          'locationLabel',
+          'timezone',
+          'deviceType',
+          'browser',
+          'os',
+          'referrer',
+          'landingPath',
+          'language',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerEmail',
+          'sessionId',
+          'visitorType',
+          'visitorName',
+          'visitorEmail',
+          'companyOrTag',
+          'locationLabel',
+          'timezone',
+          'deviceType',
+          'browser',
+          'os',
+          'referrer',
+          'landingPath',
+          'language',
+          'createdAt'
+        ]) &&
+        data.ownerEmail is string &&
+        data.ownerEmail == 'surajkumarskc@gmail.com' &&
+        data.sessionId is string &&
+        data.sessionId.size() >= 8 &&
+        data.sessionId.size() <= 64 &&
+        data.sessionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.visitorType is string &&
+        data.visitorType in ['anonymous', 'referral', 'contact'] &&
+        data.visitorName is string &&
+        data.visitorName.size() >= 1 &&
+        data.visitorName.size() <= 120 &&
+        data.visitorEmail is string &&
+        data.visitorEmail.size() <= 180 &&
+        data.companyOrTag is string &&
+        data.companyOrTag.size() <= 120 &&
+        data.locationLabel is string &&
+        data.locationLabel.size() <= 140 &&
+        data.timezone is string &&
+        data.timezone.size() <= 80 &&
+        data.deviceType is string &&
+        data.deviceType in ['Desktop', 'Mobile', 'Tablet', 'Unknown'] &&
+        data.browser is string &&
+        data.browser.size() <= 60 &&
+        data.os is string &&
+        data.os.size() <= 60 &&
+        data.referrer is string &&
+        data.referrer.size() <= 240 &&
+        data.landingPath is string &&
+        data.landingPath.size() <= 240 &&
+        data.language is string &&
+        data.language.size() <= 32 &&
+        data.createdAt == request.time;
+    }
+
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    match /portfolio_visits/{visitId} {
+      allow get: if isOwner() && isValidId(visitId);
+      allow list: if isOwner() && resource.data.ownerEmail == 'surajkumarskc@gmail.com';
+      allow create: if isValidId(visitId) && isValidPortfolioVisit(incoming());
+      allow update: if false;
+      allow delete: if isOwner() && isValidId(visitId);
+    }
+  }
+}

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { PROFILE } from '../data/resumeData';
 import { copyToClipboard, downloadResumePdf } from '../utils/portfolioActions';
+import { logIdentifiedContactVisit } from '../utils/visitorTracker';
 import Card3D from './Card3D';
 
 interface FormErrors {
@@ -327,6 +328,7 @@ export default function Contact() {
       if (isSuccess) {
         setSubmitStatus('sent');
         setStatusMessage('The form was submitted successfully.');
+        void logIdentifiedContactVisit(trimmedName, trimmedEmail, trimmedTopic).catch(() => {});
         setName('');
         setEmail('');
         setSubject('');

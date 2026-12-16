@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Award, FileText } from 'lucide-react';
 import { CERTIFICATIONS, CertificationItem } from '../data/resumeData';
+import { trackVisitorEvent } from '../utils/visitorTracker';
 import Card3D from './Card3D';
 
 interface CertificationsProps {
@@ -88,7 +89,14 @@ export default function Certifications({ onOpenResume }: CertificationsProps) {
 
           <button
             type="button"
-            onClick={onOpenResume}
+            onClick={() => {
+              void trackVisitorEvent(
+                'click',
+                'cert_view_resume',
+                'Certifications: View Full Resume'
+              ).catch(() => {});
+              onOpenResume();
+            }}
             className="btn-3d btn-3d-outline text-xs sm:text-sm !py-2 !px-4"
           >
             <FileText className="w-3.5 h-3.5" aria-hidden="true" />

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowDown, Check, Download, Eye, Layers } from 'lucide-react';
 import { PROFILE } from '../data/resumeData';
 import { downloadResumePdf, scrollToSection } from '../utils/portfolioActions';
+import { trackVisitorEvent } from '../utils/visitorTracker';
 import Card3D from './Card3D';
 
 interface HeroProps {
@@ -74,7 +75,12 @@ export default function Hero({ onOpenResume }: HeroProps) {
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-3.5">
                 <button
                   type="button"
-                  onClick={() => scrollToSection('projects')}
+                  onClick={() => {
+                    void trackVisitorEvent('click', 'hero_view_work', 'Hero: View My Work').catch(
+                      () => {}
+                    );
+                    scrollToSection('projects');
+                  }}
                   className="btn-3d btn-3d-primary text-sm sm:text-base"
                 >
                   <Layers className="w-4 h-4" aria-hidden="true" />
@@ -101,7 +107,14 @@ export default function Hero({ onOpenResume }: HeroProps) {
 
                 <button
                   type="button"
-                  onClick={onOpenResume}
+                  onClick={() => {
+                    void trackVisitorEvent(
+                      'click',
+                      'hero_preview_resume',
+                      'Hero: Preview Resume'
+                    ).catch(() => {});
+                    onOpenResume();
+                  }}
                   className="btn-3d btn-3d-glass !py-3 !px-5 text-sm sm:text-base"
                 >
                   <Eye className="w-4 h-4 text-[#00d4ff]" aria-hidden="true" />

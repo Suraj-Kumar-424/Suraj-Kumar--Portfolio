@@ -58,19 +58,19 @@ export default function CaseStudies() {
 
   const handleSelectStudy = (study: (typeof CASE_STUDIES)[number]) => {
     setSelectedId(study.id);
-    void trackProjectEngagement(study.id, study.title, 'Case Study', 'click').catch(() => {});
+    void trackProjectEngagement(study.id, study.title, 'Case Study', 'view').catch(() => {});
   };
 
   const handleSelectNextGen = (pillar: (typeof NEXT_GEN_DPMS_PILLARS)[number]) => {
     setSelectedNextGenId(pillar.id);
-    void trackProjectEngagement(pillar.id, pillar.shortTitle, 'Case Study', 'click').catch(() => {});
+    void trackProjectEngagement(pillar.id, pillar.shortTitle, 'Case Study', 'view').catch(() => {});
   };
 
   const handleSelectTrack = (track: CaseStudyTrack) => {
     setActiveTrack(track);
     if (track === 'next-gen') {
       const firstPillar = NEXT_GEN_DPMS_PILLARS.find((p) => p.id === selectedNextGenId) ?? NEXT_GEN_DPMS_PILLARS[0];
-      void trackProjectEngagement(firstPillar.id, firstPillar.shortTitle, 'Case Study', 'click').catch(
+      void trackProjectEngagement(firstPillar.id, firstPillar.shortTitle, 'Case Study', 'view').catch(
         () => {}
       );
     }
@@ -326,9 +326,15 @@ export default function CaseStudies() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-                    }
+                    onClick={() => {
+                      void trackProjectEngagement(
+                        selectedStudy.id,
+                        selectedStudy.title,
+                        'Case Study',
+                        'click'
+                      ).catch(() => {});
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
                     className="btn-3d btn-3d-primary text-xs !py-2 !px-4 shrink-0 self-start lg:self-auto"
                   >
                     <span>Discuss These Case Studies</span>
@@ -541,9 +547,15 @@ export default function CaseStudies() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-                    }
+                    onClick={() => {
+                      void trackProjectEngagement(
+                        selectedNextGen.id,
+                        selectedNextGen.shortTitle,
+                        'Case Study',
+                        'click'
+                      ).catch(() => {});
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
                     className="btn-3d btn-3d-primary text-xs !py-2 !px-4 shrink-0 self-start lg:self-auto"
                   >
                     <span>Discuss Next-Gen DPMS</span>

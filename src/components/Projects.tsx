@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Activity, ArrowRight, BarChart3, ChevronDown, FlaskConical, Workflow } from 'lucide-react';
 import { PROJECTS } from '../data/resumeData';
-import { trackProjectEngagement, trackVisitorEvent } from '../utils/visitorTracker';
+import { trackProjectEngagement } from '../utils/visitorTracker';
 import Card3D from './Card3D';
 
 const PROJECT_ICONS = [Activity, BarChart3, FlaskConical, Workflow];
@@ -151,10 +151,11 @@ export default function Projects() {
                           <button
                             type="button"
                             onClick={() => {
-                              void trackVisitorEvent(
-                                'click',
-                                `ask_project_${project.id}`,
-                                `Ask About: ${project.title}`
+                              void trackProjectEngagement(
+                                project.id,
+                                project.title,
+                                'Project',
+                                'click'
                               ).catch(() => {});
                               document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
                             }}

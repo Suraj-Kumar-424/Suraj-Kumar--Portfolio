@@ -1102,7 +1102,15 @@ export default function ProductShowcase() {
                       {expandedCard.mediaType === 'image' && (
                         <button
                           type="button"
-                          onClick={() => setDashboardZoomed((z) => !z)}
+                          onClick={() => {
+                            void trackProjectEngagement(
+                              expandedCard.id,
+                              expandedCard.title,
+                              'Showcase',
+                              'click'
+                            ).catch(() => {});
+                            setDashboardZoomed((z) => !z);
+                          }}
                           className="btn-3d btn-3d-glass text-xs !py-1.5 !px-3"
                         >
                           {dashboardZoomed ? (
@@ -1122,7 +1130,15 @@ export default function ProductShowcase() {
                       {expandedCard.mediaType === 'mobile-flow' && (
                         <button
                           type="button"
-                          onClick={() => setModalMobileAutoplay((p) => !p)}
+                          onClick={() => {
+                            void trackProjectEngagement(
+                              expandedCard.id,
+                              expandedCard.title,
+                              'Showcase',
+                              'click'
+                            ).catch(() => {});
+                            setModalMobileAutoplay((p) => !p);
+                          }}
                           className="btn-3d btn-3d-outline text-xs !py-1.5 !px-3"
                         >
                           {modalMobileAutoplay ? (
@@ -1191,6 +1207,12 @@ export default function ProductShowcase() {
                               screenIdx={modalMobileIdx}
                               accent="#10b981"
                               onSelectScreen={(idx) => {
+                                void trackProjectEngagement(
+                                  expandedCard.id,
+                                  expandedCard.title,
+                                  'Showcase',
+                                  'click'
+                                ).catch(() => {});
                                 setModalMobileIdx(idx);
                                 setModalMobileAutoplay(false);
                               }}
@@ -1340,7 +1362,15 @@ export default function ProductShowcase() {
                           <button
                             key={relCard.id}
                             type="button"
-                            onClick={() => openModalForCard(relCard.id, 1)}
+                            onClick={() => {
+                              void trackProjectEngagement(
+                                expandedCard.id,
+                                expandedCard.title,
+                                'Showcase',
+                                'click'
+                              ).catch(() => {});
+                              openModalForCard(relCard.id, 1);
+                            }}
                             className="btn-3d btn-3d-glass !py-1 !px-3 text-[11px]"
                           >
                             <span>{relCard.title}</span>

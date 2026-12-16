@@ -20,6 +20,7 @@ export type ProjectCategory = 'Project' | 'Showcase' | 'Case Study';
 
 const VISITOR_SESSION_KEY = 'sk_portfolio_persistent_session_v2';
 const TAB_LOGGED_KEY = 'sk_portfolio_tab_logged_v2';
+const GEO_CACHE_KEY = 'sk_portfolio_geo_cache_v1';
 
 const SESSIONS_COLLECTION = 'visitor_sessions';
 const EVENTS_COLLECTION = 'visitor_events';
@@ -137,7 +138,7 @@ function classifyTrafficSource(): {
   }
 
   const params = new URLSearchParams(window.location.search);
-  const utmSource = (params.get('utm_source') || '').trim().toLowerCase();
+  const utmSource = (params.get('utm_source') || params.get('source') || '').trim().toLowerCase();
   const refParam = (params.get('ref') || params.get('viewer') || params.get('company') || '').trim();
   const referrerHost = getReferrerHost();
   const refLower = `${utmSource} ${refParam.toLowerCase()} ${referrerHost.toLowerCase()}`;
@@ -160,31 +161,98 @@ function classifyTrafficSource(): {
   return { sourceId, sourceName, referrerHost, visitorLabel };
 }
 
+function readCachedGeo(): { country: string; city: string } | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(GEO_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { country?: string; city?: string; savedAt?: number };
+    if (
+      parsed.country &&
+      parsed.country !== 'Unknown' &&
+      parsed.savedAt &&
+      Date.now() - parsed.savedAt < 24 * 60 * 60 * 1000
+    ) {
+      return {
+        country: clip(parsed.country, 100),
+        city: clip(parsed.city || '', 100),
+      };
+    }
+  } catch {
+    // Ignore storage read failures
+  }
+  return null;
+}
+
+function writeCachedGeo(geo: { country: string; city: string }): void {
+  if (typeof window === 'undefined' || !geo.country || geo.country === 'Unknown') return;
+  try {
+    window.localStorage.setItem(
+      GEO_CACHE_KEY,
+      JSON.stringify({ country: geo.country, city: geo.city, savedAt: Date.now() })
+    );
+  } catch {
+    // Ignore storage quota failures
+  }
+}
+
+async function fetchGeoProvider(url: string, timeoutMs = 1800): Promise<Record<string, unknown> | null> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    window.clearTimeout(timer);
+    if (!res.ok) return null;
+    return (await res.json()) as Record<string, unknown>;
+  } catch {
+    window.clearTimeout(timer);
+    return null;
+  }
+}
+
 async function resolveGeoOnce(): Promise<{ country: string; city: string }> {
   if (cachedGeo) return cachedGeo;
+  const fromStorage = readCachedGeo();
+  if (fromStorage) {
+    cachedGeo = fromStorage;
+    return fromStorage;
+  }
   if (geoPromise) return geoPromise;
 
   geoPromise = (async () => {
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 1600);
-    try {
-      const res = await fetch('https://ipapi.co/json/', { signal: controller.signal });
-      window.clearTimeout(timeoutId);
-      if (!res.ok) {
-        cachedGeo = { country: 'Unknown', city: '' };
-        return cachedGeo;
-      }
-      const data = (await res.json()) as { country_name?: string; city?: string };
+    // Try primary & lightweight fallback geo providers so country resolves reliably
+    const d1 = await fetchGeoProvider('https://ipapi.co/json/', 1600);
+    if (d1 && typeof d1.country_name === 'string' && d1.country_name.trim()) {
       cachedGeo = {
-        country: clip(data.country_name || 'Unknown', 100) || 'Unknown',
-        city: clip(data.city || '', 100),
+        country: clip(d1.country_name, 100),
+        city: clip(typeof d1.city === 'string' ? d1.city : '', 100),
       };
-      return cachedGeo;
-    } catch {
-      window.clearTimeout(timeoutId);
-      cachedGeo = { country: 'Unknown', city: '' };
+      writeCachedGeo(cachedGeo);
       return cachedGeo;
     }
+
+    const d2 = await fetchGeoProvider('https://ipwho.is/', 1600);
+    if (d2 && d2.success !== false && typeof d2.country === 'string' && d2.country.trim()) {
+      cachedGeo = {
+        country: clip(d2.country, 100),
+        city: clip(typeof d2.city === 'string' ? d2.city : '', 100),
+      };
+      writeCachedGeo(cachedGeo);
+      return cachedGeo;
+    }
+
+    const d3 = await fetchGeoProvider('https://get.geojs.io/v1/ip/geo.json', 1600);
+    if (d3 && typeof d3.country === 'string' && d3.country.trim()) {
+      cachedGeo = {
+        country: clip(d3.country, 100),
+        city: clip(typeof d3.city === 'string' ? d3.city : '', 100),
+      };
+      writeCachedGeo(cachedGeo);
+      return cachedGeo;
+    }
+
+    cachedGeo = { country: 'Unknown', city: '' };
+    return cachedGeo;
   })();
 
   return geoPromise;
@@ -225,19 +293,23 @@ export async function trackPortfolioLanding(): Promise<void> {
 
   // A. Upsert visitor_sessions/{sessionId} without requiring read permission
   const sessionRef = doc(db, SESSIONS_COLLECTION, sessionId);
+  const sessionUpdatePayload: Record<string, unknown> = {
+    lastVisit: serverTimestamp(),
+    visitCount: increment(1),
+    timezone,
+    deviceType,
+    browser,
+    os,
+    visitorLabel,
+    landingPath,
+  };
+  if (geo.country && geo.country !== 'Unknown') {
+    sessionUpdatePayload.country = geo.country;
+    sessionUpdatePayload.city = geo.city;
+  }
+
   try {
-    await updateDoc(sessionRef, {
-      lastVisit: serverTimestamp(),
-      visitCount: increment(1),
-      country: geo.country,
-      city: geo.city,
-      timezone,
-      deviceType,
-      browser,
-      os,
-      visitorLabel,
-      landingPath,
-    });
+    await updateDoc(sessionRef, sessionUpdatePayload);
   } catch (updateErr) {
     if (isNotFoundError(updateErr)) {
       try {

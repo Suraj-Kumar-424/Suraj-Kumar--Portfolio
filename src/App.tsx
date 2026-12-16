@@ -235,6 +235,16 @@ export default function App() {
     }
   };
 
+  const handleDeleteEvent = async (eventId: string) => {
+    const path = `visitor_events/${eventId}`;
+    try {
+      await deleteDoc(doc(db, 'visitor_events', eventId));
+      setEvents((prev) => prev.filter((item) => item.id !== eventId));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, path);
+    }
+  };
+
   const handleDeleteLead = async (leadId: string) => {
     const path = `contact_leads/${leadId}`;
     try {
@@ -317,6 +327,7 @@ export default function App() {
             await Promise.all([fetchSessionCount(), fetchOwnerAnalytics()]);
           }}
           onDeleteSession={handleDeleteSession}
+          onDeleteEvent={handleDeleteEvent}
           onDeleteLead={handleDeleteLead}
         />
       </div>

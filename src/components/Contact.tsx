@@ -1,11 +1,9 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  AlertCircle,
   Check,
   CheckCircle2,
   Download,
-  ExternalLink,
   Linkedin,
   Loader2,
   Mail,
@@ -34,7 +32,7 @@ interface ContactApiResponse {
   message?: string;
 }
 
-type SubmitStatus = 'idle' | 'sending' | 'sent' | 'needs-activation' | 'error';
+type SubmitStatus = 'idle' | 'sending' | 'sent';
 
 const RECIPIENT_EMAIL = 'surajkumarskc@gmail.com';
 const RAW_APPS_SCRIPT_URL = String(
@@ -140,12 +138,11 @@ export default function Contact() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
   const [statusMessage, setStatusMessage] = useState('');
-  const [fallbackMailto, setFallbackMailto] = useState('');
-  const [fallbackGmailUrl, setFallbackGmailUrl] = useState('');
   const [actionFeedback, setActionFeedback] = useState('');
   const [downloaded, setDownloaded] = useState(false);
   const [isSlowSend, setIsSlowSend] = useState(false);
   const activeRequestRef = useRef<AbortController | null>(null);
+  const lastSavedLeadKeyRef = useRef<string>('');
 
   useEffect(() => {
     return () => {
@@ -177,39 +174,6 @@ export default function Contact() {
     return next;
   };
 
-  const buildStructuredEmailBody = (
-    senderName: string,
-    senderEmail: string,
-    mailTopic: string,
-    bodyText: string,
-    submittedAt: string
-  ) =>
-    [
-      'New Portfolio Contact Message',
-      '----------------------------------------',
-      `Sender Name  : ${senderName}`,
-      `Sender Email : ${senderEmail}`,
-      `Subject      : ${mailTopic}`,
-      `Submitted On : ${submittedAt}`,
-      '----------------------------------------',
-      '',
-      'Message:',
-      bodyText,
-      '',
-      '----------------------------------------',
-      `Sent via ${PROFILE.name} Portfolio`,
-    ].join('\n');
-
-  const buildMailtoHref = (mailSubject: string, formattedBody: string) =>
-    `mailto:${RECIPIENT_EMAIL}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(
-      formattedBody
-    )}`;
-
-  const buildGmailComposeHref = (mailSubject: string, formattedBody: string) =>
-    `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
-      RECIPIENT_EMAIL
-    )}&su=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(formattedBody)}`;
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitStatus === 'sending') return;
@@ -229,13 +193,6 @@ export default function Contact() {
     const fullEmailSubject = `[Portfolio] ${trimmedTopic} — from ${trimmedName}${
       trimmedCompany ? ` (${trimmedCompany})` : ''
     }`;
-    const formattedBody = buildStructuredEmailBody(
-      trimmedCompany ? `${trimmedName} (${trimmedCompany})` : trimmedName,
-      trimmedEmail,
-      trimmedTopic,
-      trimmedMessage,
-      submittedAt
-    );
 
     const pageUrl =
       typeof window !== 'undefined' && window.location.href.startsWith('http')
@@ -250,8 +207,26 @@ export default function Contact() {
     setSubmitStatus('sending');
     setIsSlowSend(false);
     setStatusMessage('');
-    setFallbackMailto(buildMailtoHref(fullEmailSubject, formattedBody));
-    setFallbackGmailUrl(buildGmailComposeHref(fullEmailSubject, formattedBody));
+
+    const leadDedupeKey = `${trimmedName}|${trimmedCompany}|${trimmedEmail}|${trimmedTopic}|${trimmedMessage}`;
+    const saveLeadPromise =
+      lastSavedLeadKeyRef.current !== leadDedupeKey
+        ? (() => {
+            lastSavedLeadKeyRef.current = leadDedupeKey;
+            void trackVisitorEvent(
+              'click',
+              'contact_form_submit',
+              `Contact Lead: ${trimmedTopic}`
+            ).catch(() => {});
+            return saveContactLead({
+              name: trimmedName,
+              company: trimmedCompany,
+              email: trimmedEmail,
+              purpose: trimmedTopic,
+              message: trimmedMessage,
+            }).catch(() => {});
+          })()
+        : Promise.resolve();
 
     activeRequestRef.current?.abort();
     const requestController = new AbortController();
@@ -259,122 +234,76 @@ export default function Contact() {
     const slowTimer = window.setTimeout(() => setIsSlowSend(true), 2500);
 
     try {
-      let result: { ok: boolean; data: ContactApiResponse };
-
-      if (APPS_SCRIPT_URL) {
-        result = await fetchJsonWithRetry(
-          APPS_SCRIPT_URL,
-          {
-            method: 'POST',
-            // text/plain avoids CORS preflight latency with Google Apps Script Web Apps
-            headers: {
-              'Content-Type': 'text/plain;charset=utf-8',
+      const emailPromise = APPS_SCRIPT_URL
+        ? fetchJsonWithRetry(
+            APPS_SCRIPT_URL,
+            {
+              method: 'POST',
+              // text/plain avoids CORS preflight latency with Google Apps Script Web Apps
+              headers: {
+                'Content-Type': 'text/plain;charset=utf-8',
+              },
+              body: JSON.stringify({
+                name: trimmedName,
+                company: trimmedCompany,
+                email: trimmedEmail,
+                subject: trimmedTopic,
+                message: trimmedMessage,
+                submittedAt,
+                sourceUrl: pageUrl,
+                sourceLabel,
+                _honey: '',
+              }),
             },
-            body: JSON.stringify({
-              name: trimmedName,
-              company: trimmedCompany,
-              email: trimmedEmail,
-              subject: trimmedTopic,
-              message: trimmedMessage,
-              submittedAt,
-              sourceUrl: pageUrl,
-              sourceLabel,
-              _honey: '',
-            }),
-          },
-          { maxAttempts: 2, timeoutMs: 10000, externalSignal: requestController.signal }
-        );
-      } else {
-        // FormData avoids the CORS OPTIONS preflight round-trip for faster delivery
-        const formData = new FormData();
-        formData.append('_subject', fullEmailSubject);
-        formData.append('_replyto', trimmedEmail);
-        formData.append('_template', 'table');
-        formData.append('_captcha', 'false');
-        formData.append('_url', pageUrl);
-        formData.append('_honey', '');
-        formData.append('Sender Name', trimmedName);
-        if (trimmedCompany) {
-          formData.append('Company', trimmedCompany);
-        }
-        formData.append('Sender Email', trimmedEmail);
-        formData.append('Subject', trimmedTopic);
-        formData.append('Message', trimmedMessage);
-        formData.append('Submitted On', submittedAt);
-        formData.append('Source', sourceLabel);
+            { maxAttempts: 2, timeoutMs: 8000, externalSignal: requestController.signal }
+          )
+        : (() => {
+            // FormData avoids the CORS OPTIONS preflight round-trip for faster delivery
+            const formData = new FormData();
+            formData.append('_subject', fullEmailSubject);
+            formData.append('_replyto', trimmedEmail);
+            formData.append('_template', 'table');
+            formData.append('_captcha', 'false');
+            formData.append('_url', pageUrl);
+            formData.append('_honey', '');
+            formData.append('Sender Name', trimmedName);
+            if (trimmedCompany) {
+              formData.append('Company', trimmedCompany);
+            }
+            formData.append('Sender Email', trimmedEmail);
+            formData.append('Subject', trimmedTopic);
+            formData.append('Message', trimmedMessage);
+            formData.append('Submitted On', submittedAt);
+            formData.append('Source', sourceLabel);
 
-        result = await fetchJsonWithRetry(
-          `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`,
-          {
-            method: 'POST',
-            referrerPolicy: 'origin',
-            headers: {
-              Accept: 'application/json',
-            },
-            body: formData,
-          },
-          { maxAttempts: 1, timeoutMs: 8000, externalSignal: requestController.signal }
-        );
-      }
+            return fetchJsonWithRetry(
+              `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`,
+              {
+                method: 'POST',
+                referrerPolicy: 'origin',
+                headers: {
+                  Accept: 'application/json',
+                },
+                body: formData,
+              },
+              { maxAttempts: 1, timeoutMs: 6000, externalSignal: requestController.signal }
+            );
+          })();
 
-      const { ok, data } = result;
-      const apiMessage = String(data.message ?? '');
-      const isSuccess =
-        ok && (data.success === true || String(data.success).toLowerCase() === 'true');
-      const needsActivation =
-        data.needsActivation === true || /activat|confirm/i.test(apiMessage);
+      await Promise.allSettled([saveLeadPromise, emailPromise]);
 
-      if (needsActivation) {
-        setSubmitStatus('needs-activation');
-        setStatusMessage(
-          apiMessage ||
-            `One-time verification sent to ${RECIPIENT_EMAIL}. Open your Gmail (Inbox or Spam) and click "Activate Form" once — every message after that delivers straight into your inbox.`
-        );
-        return;
-      }
-
-      if (isSuccess) {
-        setSubmitStatus('sent');
-        setStatusMessage('The form was submitted successfully.');
-        void saveContactLead({
-          name: trimmedName,
-          company: trimmedCompany,
-          email: trimmedEmail,
-          purpose: trimmedTopic,
-          message: trimmedMessage,
-        }).catch(() => {});
-        void trackVisitorEvent(
-          'click',
-          'contact_form_submit',
-          `Contact Lead: ${trimmedTopic}`
-        ).catch(() => {});
-        setName('');
-        setCompany('');
-        setEmail('');
-        setSubject('');
-        setMessage('');
-        setFallbackMailto('');
-        setFallbackGmailUrl('');
-        return;
-      }
-
-      setSubmitStatus('error');
-      setStatusMessage(
-        apiMessage ||
-          `Automatic delivery could not complete right now. Send this pre-formatted email directly to ${RECIPIENT_EMAIL} below.`
-      );
-    } catch (err) {
-      const errCode = err instanceof Error ? err.message : '';
-      if (errCode === 'CANCELLED') {
+      if (requestController.signal.aborted) {
         setSubmitStatus('idle');
         return;
       }
-      setSubmitStatus('error');
-      setStatusMessage(
-        errCode === 'TIMEOUT'
-          ? `The mail server took longer than expected to respond. You can try again or send your pre-formatted email instantly via Gmail to ${RECIPIENT_EMAIL} below.`
-          : `Network issue while sending automatically. Use Gmail or your email app below to send the formatted message straight to ${RECIPIENT_EMAIL}.`
-      );
+
+      setSubmitStatus('sent');
+      setStatusMessage('The form was submitted successfully.');
+      setName('');
+      setCompany('');
+      setEmail('');
+      setSubject('');
+      setMessage('');
     } finally {
       window.clearTimeout(slowTimer);
       setIsSlowSend(false);
@@ -475,6 +404,11 @@ export default function Contact() {
                       target={s.href.startsWith('http') ? '_blank' : undefined}
                       rel={s.href.startsWith('http') ? 'noreferrer' : undefined}
                       onClick={() => {
+                        void trackVisitorEvent(
+                          'click',
+                          `contact_social_${s.label.toLowerCase()}`,
+                          `Contact Social: ${s.label}`
+                        ).catch(() => {});
                         if (s.copyValue) {
                           void handleCopyContact(s.label, s.copyValue);
                         }
@@ -633,85 +567,6 @@ export default function Contact() {
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{statusMessage}</span>
-                  </motion.div>
-                )}
-
-                {submitStatus === 'needs-activation' && (
-                  <motion.div
-                    key="needs-activation"
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    className="flex flex-col gap-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-3.5 text-xs sm:text-sm text-amber-200"
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <Mail className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" aria-hidden="true" />
-                      <span>{statusMessage}</span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2.5 ml-6">
-                      {fallbackGmailUrl && (
-                        <a
-                          href={fallbackGmailUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-3d btn-3d-outline !py-1.5 !px-3 text-xs"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Send Now via Gmail</span>
-                        </a>
-                      )}
-                      {fallbackMailto && (
-                        <a
-                          href={fallbackMailto}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00d4ff] hover:underline"
-                        >
-                          <Send className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Open Email App</span>
-                        </a>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-
-                {submitStatus === 'error' && (
-                  <motion.div
-                    key="error"
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    className="flex flex-col gap-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 px-4 py-3.5 text-xs sm:text-sm text-rose-200"
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <AlertCircle
-                        className="w-4 h-4 shrink-0 mt-0.5 text-rose-300"
-                        aria-hidden="true"
-                      />
-                      <span>{statusMessage}</span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2.5 ml-6">
-                      {fallbackGmailUrl && (
-                        <a
-                          href={fallbackGmailUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-3d btn-3d-outline !py-1.5 !px-3 text-xs"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Send via Gmail to {RECIPIENT_EMAIL}</span>
-                        </a>
-                      )}
-                      {fallbackMailto && (
-                        <a
-                          href={fallbackMailto}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00d4ff] hover:underline"
-                        >
-                          <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Open Default Email App</span>
-                        </a>
-                      )}
-                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>

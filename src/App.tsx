@@ -4,6 +4,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getCountFromServer,
   getDocs,
   limit,
   query,
@@ -24,7 +25,11 @@ import CursorRing from './components/CursorRing';
 import ResumeModal from './components/ResumeModal';
 import FirebaseErrorBoundary from './components/FirebaseErrorBoundary';
 import PortfolioViewsModal, {
-  PortfolioVisitRecord,
+  ContactLeadRecord,
+  PortfolioProjectMetricRecord,
+  VisitorEventRecord,
+  VisitorSessionRecord,
+  VisitorSourceMetricRecord,
 } from './components/PortfolioViewsModal';
 import {
   auth,
@@ -34,7 +39,7 @@ import {
   OperationType,
   OWNER_EMAIL,
 } from './firebase';
-import { logPortfolioVisit } from './utils/visitorTracker';
+import { trackPortfolioLanding } from './utils/visitorTracker';
 
 export default function App() {
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -46,9 +51,14 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState('');
 
-  const [visits, setVisits] = useState<PortfolioVisitRecord[]>([]);
-  const [visitsLoading, setVisitsLoading] = useState(false);
-  const [visitsError, setVisitsError] = useState('');
+  const [sessionTotalCount, setSessionTotalCount] = useState(0);
+  const [sessions, setSessions] = useState<VisitorSessionRecord[]>([]);
+  const [events, setEvents] = useState<VisitorEventRecord[]>([]);
+  const [leads, setLeads] = useState<ContactLeadRecord[]>([]);
+  const [projects, setProjects] = useState<PortfolioProjectMetricRecord[]>([]);
+  const [sources, setSources] = useState<VisitorSourceMetricRecord[]>([]);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [analyticsError, setAnalyticsError] = useState('');
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -61,61 +71,115 @@ export default function App() {
       setAuthReady(true);
 
       if (!verifiedOwner) {
-        setVisits([]);
+        setSessionTotalCount(0);
+        setSessions([]);
+        setEvents([]);
+        setLeads([]);
+        setProjects([]);
+        setSources([]);
       }
     });
     return unsubscribe;
   }, []);
 
-  // Log each non-owner visit once per browser session once auth is ready
+  // Track landing session, traffic source, and page_view once per browser tab
   useEffect(() => {
     if (!authReady || isOwner) return;
-    void logPortfolioVisit().catch(() => {});
+    void trackPortfolioLanding().catch(() => {});
   }, [authReady, isOwner]);
 
-  const fetchOwnerVisits = useCallback(async () => {
+  // Lightweight aggregate count query (1 read unit) for Navbar/Footer eye badge
+  const fetchSessionCount = useCallback(async () => {
     const current = auth.currentUser;
     if (!current?.emailVerified || current.email?.toLowerCase() !== OWNER_EMAIL) {
       return;
     }
 
-    const path = 'portfolio_visits';
-    setVisitsLoading(true);
-    setVisitsError('');
+    const path = 'visitor_sessions';
     try {
-      const q = query(
-        collection(db, path),
-        where('ownerEmail', '==', OWNER_EMAIL),
-        limit(150)
-      );
-      const snapshot = await getDocs(q);
-      const loaded: PortfolioVisitRecord[] = snapshot.docs.map((snap) => {
-        const data = snap.data() as Omit<PortfolioVisitRecord, 'id'>;
-        return {
-          id: snap.id,
-          ...data,
-        };
-      });
-
-      loaded.sort((a, b) => {
-        const aMs = a.createdAt?.toMillis?.() ?? 0;
-        const bMs = b.createdAt?.toMillis?.() ?? 0;
-        return bMs - aMs;
-      });
-
-      setVisits(loaded);
+      const q = query(collection(db, path), where('ownerEmail', '==', OWNER_EMAIL));
+      const countSnap = await getCountFromServer(q);
+      setSessionTotalCount(countSnap.data().count);
     } catch (error) {
-      setVisitsError('Unable to load visitor logs right now.');
       handleFirestoreError(error, OperationType.LIST, path);
+    }
+  }, []);
+
+  // Lazy-load all 5 analytics collections only when the owner opens the dashboard modal
+  const fetchOwnerAnalytics = useCallback(async () => {
+    const current = auth.currentUser;
+    if (!current?.emailVerified || current.email?.toLowerCase() !== OWNER_EMAIL) {
+      return;
+    }
+
+    setAnalyticsLoading(true);
+    setAnalyticsError('');
+    try {
+      const ownerFilter = where('ownerEmail', '==', OWNER_EMAIL);
+
+      const [sessionsSnap, eventsSnap, leadsSnap, projectsSnap, sourcesSnap] =
+        await Promise.all([
+          getDocs(query(collection(db, 'visitor_sessions'), ownerFilter, limit(50))),
+          getDocs(query(collection(db, 'visitor_events'), ownerFilter, limit(60))),
+          getDocs(query(collection(db, 'contact_leads'), ownerFilter, limit(50))),
+          getDocs(query(collection(db, 'portfolio_projects'), ownerFilter, limit(25))),
+          getDocs(query(collection(db, 'visitor_sources'), ownerFilter, limit(10))),
+        ]);
+
+      const loadedSessions: VisitorSessionRecord[] = sessionsSnap.docs
+        .map((snap) => ({
+          id: snap.id,
+          ...(snap.data() as Omit<VisitorSessionRecord, 'id'>),
+        }))
+        .sort((a, b) => (b.lastVisit?.toMillis?.() ?? 0) - (a.lastVisit?.toMillis?.() ?? 0));
+
+      const loadedEvents: VisitorEventRecord[] = eventsSnap.docs
+        .map((snap) => ({
+          id: snap.id,
+          ...(snap.data() as Omit<VisitorEventRecord, 'id'>),
+        }))
+        .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
+
+      const loadedLeads: ContactLeadRecord[] = leadsSnap.docs
+        .map((snap) => ({
+          id: snap.id,
+          ...(snap.data() as Omit<ContactLeadRecord, 'id'>),
+        }))
+        .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
+
+      const loadedProjects: PortfolioProjectMetricRecord[] = projectsSnap.docs.map((snap) => ({
+        id: snap.id,
+        ...(snap.data() as Omit<PortfolioProjectMetricRecord, 'id'>),
+      }));
+
+      const loadedSources: VisitorSourceMetricRecord[] = sourcesSnap.docs.map((snap) => ({
+        id: snap.id,
+        ...(snap.data() as Omit<VisitorSourceMetricRecord, 'id'>),
+      }));
+
+      setSessions(loadedSessions);
+      setEvents(loadedEvents);
+      setLeads(loadedLeads);
+      setProjects(loadedProjects);
+      setSources(loadedSources);
+      setSessionTotalCount((prev) => Math.max(prev, loadedSessions.length));
+    } catch (error) {
+      setAnalyticsError('Unable to load portfolio analytics right now.');
+      handleFirestoreError(error, OperationType.LIST, 'visitor_sessions');
     } finally {
-      setVisitsLoading(false);
+      setAnalyticsLoading(false);
     }
   }, []);
 
   useEffect(() => {
     if (!authReady || !isOwner) return;
-    void fetchOwnerVisits();
-  }, [authReady, isOwner, fetchOwnerVisits]);
+    void fetchSessionCount();
+  }, [authReady, isOwner, fetchSessionCount]);
+
+  useEffect(() => {
+    if (!authReady || !isOwner || !viewsModalOpen) return;
+    void fetchOwnerAnalytics();
+  }, [authReady, isOwner, viewsModalOpen, fetchOwnerAnalytics]);
 
   const handleSignInOwner = async () => {
     setAuthLoading(true);
@@ -126,9 +190,14 @@ export default function App() {
       if (!credential.user.emailVerified || signedEmail !== OWNER_EMAIL) {
         await signOut(auth);
         setIsOwner(false);
-        setVisits([]);
+        setSessionTotalCount(0);
+        setSessions([]);
+        setEvents([]);
+        setLeads([]);
+        setProjects([]);
+        setSources([]);
         setAuthError(
-          `Signed in as ${credential.user.email || 'another account'}. Only ${OWNER_EMAIL} can view portfolio visitors.`
+          `Signed in as ${credential.user.email || 'another account'}. Only ${OWNER_EMAIL} can view portfolio analytics.`
         );
         return;
       }
@@ -146,15 +215,31 @@ export default function App() {
   const handleSignOutOwner = async () => {
     await signOut(auth);
     setIsOwner(false);
-    setVisits([]);
+    setSessionTotalCount(0);
+    setSessions([]);
+    setEvents([]);
+    setLeads([]);
+    setProjects([]);
+    setSources([]);
     setAuthError('');
   };
 
-  const handleDeleteVisit = async (visitId: string) => {
-    const path = `portfolio_visits/${visitId}`;
+  const handleDeleteSession = async (sessionId: string) => {
+    const path = `visitor_sessions/${sessionId}`;
     try {
-      await deleteDoc(doc(db, 'portfolio_visits', visitId));
-      setVisits((prev) => prev.filter((item) => item.id !== visitId));
+      await deleteDoc(doc(db, 'visitor_sessions', sessionId));
+      setSessions((prev) => prev.filter((item) => item.id !== sessionId));
+      setSessionTotalCount((prev) => Math.max(0, prev - 1));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, path);
+    }
+  };
+
+  const handleDeleteLead = async (leadId: string) => {
+    const path = `contact_leads/${leadId}`;
+    try {
+      await deleteDoc(doc(db, 'contact_leads', leadId));
+      setLeads((prev) => prev.filter((item) => item.id !== leadId));
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, path);
     }
@@ -182,7 +267,7 @@ export default function App() {
         <Navbar
           onOpenResume={() => setResumeOpen(true)}
           isOwner={isOwner}
-          viewCount={visits.length}
+          viewCount={sessionTotalCount}
           onOpenViews={() => setViewsModalOpen(true)}
         />
 
@@ -202,14 +287,14 @@ export default function App() {
         {/* Footer */}
         <Footer
           isOwner={isOwner}
-          viewCount={visits.length}
+          viewCount={sessionTotalCount}
           onOpenViews={() => setViewsModalOpen(true)}
         />
 
         {/* Embedded Attached Resume PDF Viewer Modal */}
         <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
 
-        {/* Owner-Only Private Portfolio Views Modal */}
+        {/* Owner-Only Private Portfolio Analytics Modal */}
         <PortfolioViewsModal
           open={viewsModalOpen}
           onClose={() => setViewsModalOpen(false)}
@@ -218,13 +303,21 @@ export default function App() {
           signedInEmail={signedInEmail}
           authError={authError}
           authLoading={authLoading}
-          visits={visits}
-          visitsLoading={visitsLoading}
-          visitsError={visitsError}
+          sessionTotalCount={sessionTotalCount}
+          sessions={sessions}
+          events={events}
+          leads={leads}
+          projects={projects}
+          sources={sources}
+          analyticsLoading={analyticsLoading}
+          analyticsError={analyticsError}
           onSignInOwner={handleSignInOwner}
           onSignOutOwner={handleSignOutOwner}
-          onRefreshVisits={fetchOwnerVisits}
-          onDeleteVisit={handleDeleteVisit}
+          onRefreshAnalytics={async () => {
+            await Promise.all([fetchSessionCount(), fetchOwnerAnalytics()]);
+          }}
+          onDeleteSession={handleDeleteSession}
+          onDeleteLead={handleDeleteLead}
         />
       </div>
     </FirebaseErrorBoundary>

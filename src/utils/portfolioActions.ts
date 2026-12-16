@@ -1,4 +1,5 @@
 import { RESUME_PDF_PATH } from '../data/resumeData';
+import { trackVisitorEvent } from './visitorTracker';
 
 export function scrollToSection(id: string): void {
   const el = document.getElementById(id);
@@ -9,6 +10,9 @@ export function scrollToSection(id: string): void {
 
 export async function downloadResumePdf(): Promise<boolean> {
   const filename = 'Suraj_Kumar_Resume.pdf';
+  void trackVisitorEvent('resume_download', 'suraj_kumar_resume_pdf', 'Downloaded Resume PDF').catch(
+    () => {}
+  );
   try {
     const response = await fetch(RESUME_PDF_PATH);
     if (!response.ok) {

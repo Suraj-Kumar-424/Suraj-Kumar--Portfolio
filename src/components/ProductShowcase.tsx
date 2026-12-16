@@ -15,6 +15,7 @@ import {
   ZoomOut,
   X,
 } from 'lucide-react';
+import { trackProjectEngagement } from '../utils/visitorTracker';
 
 interface ScreenHotspot {
   label: string;
@@ -843,6 +844,8 @@ export default function ProductShowcase() {
   const openModalForCard = (cardId: string, startMobileIdx = 1) => {
     const idx = SHOWCASE_CARDS.findIndex((c) => c.id === cardId);
     if (idx === -1) return;
+    const card = SHOWCASE_CARDS[idx];
+    void trackProjectEngagement(card.id, card.title, 'Showcase', 'view').catch(() => {});
     setModalMobileIdx(startMobileIdx);
     setModalMobileAutoplay(false);
     setDashboardZoomed(false);

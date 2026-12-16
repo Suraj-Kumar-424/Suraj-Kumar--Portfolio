@@ -25,6 +25,7 @@ import {
   NEXT_GEN_DPMS_FORMULA,
   NEXT_GEN_DPMS_PILLARS,
 } from '../data/resumeData';
+import { trackProjectEngagement } from '../utils/visitorTracker';
 import Card3D from './Card3D';
 
 type CaseStudyTrack = 'operational' | 'next-gen';
@@ -54,6 +55,26 @@ export default function CaseStudies() {
   const selectedNextGen =
     NEXT_GEN_DPMS_PILLARS.find((item) => item.id === selectedNextGenId) ??
     NEXT_GEN_DPMS_PILLARS[0];
+
+  const handleSelectStudy = (study: (typeof CASE_STUDIES)[number]) => {
+    setSelectedId(study.id);
+    void trackProjectEngagement(study.id, study.title, 'Case Study', 'click').catch(() => {});
+  };
+
+  const handleSelectNextGen = (pillar: (typeof NEXT_GEN_DPMS_PILLARS)[number]) => {
+    setSelectedNextGenId(pillar.id);
+    void trackProjectEngagement(pillar.id, pillar.shortTitle, 'Case Study', 'click').catch(() => {});
+  };
+
+  const handleSelectTrack = (track: CaseStudyTrack) => {
+    setActiveTrack(track);
+    if (track === 'next-gen') {
+      const firstPillar = NEXT_GEN_DPMS_PILLARS.find((p) => p.id === selectedNextGenId) ?? NEXT_GEN_DPMS_PILLARS[0];
+      void trackProjectEngagement(firstPillar.id, firstPillar.shortTitle, 'Case Study', 'click').catch(
+        () => {}
+      );
+    }
+  };
 
   return (
     <section
@@ -89,7 +110,7 @@ export default function CaseStudies() {
               type="button"
               role="tab"
               aria-selected={activeTrack === 'operational'}
-              onClick={() => setActiveTrack('operational')}
+              onClick={() => handleSelectTrack('operational')}
               className={`btn-3d text-xs sm:text-sm !py-2.5 !px-4 ${
                 activeTrack === 'operational' ? 'btn-3d-primary' : 'btn-3d-glass'
               }`}
@@ -101,7 +122,7 @@ export default function CaseStudies() {
               type="button"
               role="tab"
               aria-selected={activeTrack === 'next-gen'}
-              onClick={() => setActiveTrack('next-gen')}
+              onClick={() => handleSelectTrack('next-gen')}
               className={`btn-3d text-xs sm:text-sm !py-2.5 !px-4 ${
                 activeTrack === 'next-gen' ? 'btn-3d-primary' : 'btn-3d-glass'
               }`}
@@ -136,7 +157,7 @@ export default function CaseStudies() {
                       type="button"
                       role="tab"
                       aria-selected={isActive}
-                      onClick={() => setSelectedId(study.id)}
+                      onClick={() => handleSelectStudy(study)}
                       className={`btn-3d text-xs sm:text-sm !py-2 !px-3.5 ${
                         isActive ? 'btn-3d-glass-active' : 'btn-3d-glass'
                       }`}
@@ -232,7 +253,7 @@ export default function CaseStudies() {
                       <button
                         key={study.id}
                         type="button"
-                        onClick={() => setSelectedId(study.id)}
+                        onClick={() => handleSelectStudy(study)}
                         className={`w-full text-left px-5 sm:px-6 py-4 transition-colors cursor-pointer grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-start ${
                           isSelected ? 'bg-[#00d4ff]/[0.08]' : 'hover:bg-white/[0.03]'
                         }`}
@@ -338,7 +359,7 @@ export default function CaseStudies() {
                       type="button"
                       role="tab"
                       aria-selected={isActive}
-                      onClick={() => setSelectedNextGenId(pillar.id)}
+                      onClick={() => handleSelectNextGen(pillar)}
                       className={`btn-3d text-xs sm:text-sm !py-2 !px-3.5 ${
                         isActive ? 'btn-3d-glass-active' : 'btn-3d-glass'
                       }`}
@@ -443,7 +464,7 @@ export default function CaseStudies() {
                       <button
                         key={pillar.id}
                         type="button"
-                        onClick={() => setSelectedNextGenId(pillar.id)}
+                        onClick={() => handleSelectNextGen(pillar)}
                         className={`w-full text-left px-5 sm:px-6 py-4 transition-colors cursor-pointer grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-start ${
                           isSelected ? 'bg-[#00d4ff]/[0.08]' : 'hover:bg-white/[0.03]'
                         }`}

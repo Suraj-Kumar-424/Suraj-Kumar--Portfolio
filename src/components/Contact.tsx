@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { PROFILE } from '../data/resumeData';
 import { copyToClipboard, downloadResumePdf } from '../utils/portfolioActions';
-import { logIdentifiedContactVisit } from '../utils/visitorTracker';
+import { saveContactLead, trackVisitorEvent } from '../utils/visitorTracker';
 import Card3D from './Card3D';
 
 interface FormErrors {
@@ -133,6 +133,7 @@ async function fetchJsonWithRetry(
 
 export default function Contact() {
   const [name, setName] = useState('');
+  const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -220,13 +221,16 @@ export default function Contact() {
     }
 
     const trimmedName = name.trim();
+    const trimmedCompany = company.trim();
     const trimmedEmail = email.trim();
     const trimmedTopic = subject.trim() || 'Portfolio Inquiry';
     const trimmedMessage = message.trim();
     const submittedAt = formatSubmissionTimestamp(new Date());
-    const fullEmailSubject = `[Portfolio] ${trimmedTopic} — from ${trimmedName}`;
+    const fullEmailSubject = `[Portfolio] ${trimmedTopic} — from ${trimmedName}${
+      trimmedCompany ? ` (${trimmedCompany})` : ''
+    }`;
     const formattedBody = buildStructuredEmailBody(
-      trimmedName,
+      trimmedCompany ? `${trimmedName} (${trimmedCompany})` : trimmedName,
       trimmedEmail,
       trimmedTopic,
       trimmedMessage,
@@ -268,6 +272,7 @@ export default function Contact() {
             },
             body: JSON.stringify({
               name: trimmedName,
+              company: trimmedCompany,
               email: trimmedEmail,
               subject: trimmedTopic,
               message: trimmedMessage,
@@ -289,6 +294,9 @@ export default function Contact() {
         formData.append('_url', pageUrl);
         formData.append('_honey', '');
         formData.append('Sender Name', trimmedName);
+        if (trimmedCompany) {
+          formData.append('Company', trimmedCompany);
+        }
         formData.append('Sender Email', trimmedEmail);
         formData.append('Subject', trimmedTopic);
         formData.append('Message', trimmedMessage);
@@ -328,8 +336,20 @@ export default function Contact() {
       if (isSuccess) {
         setSubmitStatus('sent');
         setStatusMessage('The form was submitted successfully.');
-        void logIdentifiedContactVisit(trimmedName, trimmedEmail, trimmedTopic).catch(() => {});
+        void saveContactLead({
+          name: trimmedName,
+          company: trimmedCompany,
+          email: trimmedEmail,
+          purpose: trimmedTopic,
+          message: trimmedMessage,
+        }).catch(() => {});
+        void trackVisitorEvent(
+          'click',
+          'contact_form_submit',
+          `Contact Lead: ${trimmedTopic}`
+        ).catch(() => {});
         setName('');
+        setCompany('');
         setEmail('');
         setSubject('');
         setMessage('');
@@ -537,23 +557,45 @@ export default function Contact() {
                 {errors.email && <p className="text-xs text-[#ff6b6b] mt-1.5">{errors.email}</p>}
               </div>
 
-              <div className="relative">
-                <input
-                  id="contact-subject"
-                  name="subject"
-                  type="text"
-                  maxLength={120}
-                  placeholder=" "
-                  value={subject}
-                  onChange={(e) => {
-                    clearSentNotice();
-                    setSubject(e.target.value);
-                  }}
-                  className="floating-input"
-                />
-                <label htmlFor="contact-subject" className="floating-label">
-                  Subject (Optional)
-                </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="relative">
+                  <input
+                    id="contact-company"
+                    name="company"
+                    type="text"
+                    autoComplete="organization"
+                    maxLength={120}
+                    placeholder=" "
+                    value={company}
+                    onChange={(e) => {
+                      clearSentNotice();
+                      setCompany(e.target.value);
+                    }}
+                    className="floating-input"
+                  />
+                  <label htmlFor="contact-company" className="floating-label">
+                    Company (Optional)
+                  </label>
+                </div>
+
+                <div className="relative">
+                  <input
+                    id="contact-subject"
+                    name="subject"
+                    type="text"
+                    maxLength={120}
+                    placeholder=" "
+                    value={subject}
+                    onChange={(e) => {
+                      clearSentNotice();
+                      setSubject(e.target.value);
+                    }}
+                    className="floating-input"
+                  />
+                  <label htmlFor="contact-subject" className="floating-label">
+                    Purpose / Subject (Optional)
+                  </label>
+                </div>
               </div>
 
               <div className="relative">

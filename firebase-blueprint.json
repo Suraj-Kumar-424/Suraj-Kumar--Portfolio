@@ -1,116 +1,319 @@
 {
   "entities": {
-    "PortfolioVisit": {
-      "title": "PortfolioVisit",
-      "description": "Private visitor session log capturing who viewed the portfolio, device metadata, location summary, and optional referral/contact identity. Strictly readable only by the portfolio owner.",
+    "VisitorSession": {
+      "title": "VisitorSession",
+      "description": "Deduplicated visitor session summary storing session ID, first visit, last visit, country, device info, and traffic source.",
       "type": "object",
       "properties": {
         "ownerEmail": {
           "type": "string",
           "format": "email",
-          "description": "Portfolio owner email bound to this private analytics record.",
           "maxLength": 120,
           "pattern": "^surajkumarskc@gmail\\.com$"
         },
         "sessionId": {
           "type": "string",
-          "description": "Client session identifier used to deduplicate visits within one browser session.",
           "minLength": 8,
           "maxLength": 64,
           "pattern": "^[a-zA-Z0-9_-]+$"
         },
-        "visitorType": {
+        "firstVisit": {
           "type": "string",
-          "enum": ["anonymous", "referral", "contact"],
-          "description": "How the visitor was identified."
+          "format": "date-time"
         },
-        "visitorName": {
+        "lastVisit": {
           "type": "string",
-          "description": "Display name if identified via referral tag or contact form, otherwise Anonymous Visitor.",
-          "minLength": 1,
-          "maxLength": 120
+          "format": "date-time"
         },
-        "visitorEmail": {
-          "type": "string",
-          "description": "Optional email address if the visitor submitted the contact form.",
-          "maxLength": 180
+        "visitCount": {
+          "type": "number"
         },
-        "companyOrTag": {
+        "country": {
           "type": "string",
-          "description": "Optional referral or UTM campaign label (e.g., from ?ref=Company).",
-          "maxLength": 120
+          "maxLength": 100
         },
-        "locationLabel": {
+        "city": {
           "type": "string",
-          "description": "Approximate city/region/country or timezone label of the visitor.",
-          "maxLength": 140
+          "maxLength": 100
         },
         "timezone": {
           "type": "string",
-          "description": "IANA timezone reported by the visitor browser.",
           "maxLength": 80
         },
         "deviceType": {
           "type": "string",
-          "enum": ["Desktop", "Mobile", "Tablet", "Unknown"],
-          "description": "Device form factor."
+          "enum": ["Desktop", "Mobile", "Tablet", "Unknown"]
         },
         "browser": {
           "type": "string",
-          "description": "Browser name.",
           "maxLength": 60
         },
         "os": {
           "type": "string",
-          "description": "Operating system name.",
           "maxLength": 60
+        },
+        "sourceCategory": {
+          "type": "string",
+          "enum": ["LinkedIn", "Google", "Direct", "Referral"]
         },
         "referrer": {
           "type": "string",
-          "description": "Referring domain or Direct.",
           "maxLength": 240
+        },
+        "visitorLabel": {
+          "type": "string",
+          "maxLength": 120
         },
         "landingPath": {
           "type": "string",
-          "description": "Landing path and query string viewed.",
           "maxLength": 240
-        },
-        "language": {
-          "type": "string",
-          "description": "Browser locale.",
-          "maxLength": 32
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server-assigned timestamp (request.time)."
         }
       },
       "required": [
         "ownerEmail",
         "sessionId",
-        "visitorType",
-        "visitorName",
-        "visitorEmail",
-        "companyOrTag",
-        "locationLabel",
+        "firstVisit",
+        "lastVisit",
+        "visitCount",
+        "country",
+        "city",
         "timezone",
         "deviceType",
         "browser",
         "os",
+        "sourceCategory",
         "referrer",
-        "landingPath",
-        "language",
+        "visitorLabel",
+        "landingPath"
+      ]
+    },
+    "VisitorEvent": {
+      "title": "VisitorEvent",
+      "description": "Deduplicated visitor engagement event: page views, clicks, resume downloads, and project views.",
+      "type": "object",
+      "properties": {
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120,
+          "pattern": "^surajkumarskc@gmail\\.com$"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["page_view", "click", "resume_download", "project_view"]
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "targetLabel": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sourceCategory": {
+          "type": "string",
+          "enum": ["LinkedIn", "Google", "Direct", "Referral"]
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerEmail",
+        "sessionId",
+        "eventType",
+        "targetId",
+        "targetLabel",
+        "sourceCategory",
+        "country",
         "createdAt"
+      ]
+    },
+    "ContactLead": {
+      "title": "ContactLead",
+      "description": "Private contact lead captured from the Contact form: name, company, email, purpose, and message.",
+      "type": "object",
+      "properties": {
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120,
+          "pattern": "^surajkumarskc@gmail\\.com$"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerEmail",
+        "sessionId",
+        "name",
+        "company",
+        "email",
+        "purpose",
+        "message",
+        "country",
+        "createdAt"
+      ]
+    },
+    "PortfolioProjectMetric": {
+      "title": "PortfolioProjectMetric",
+      "description": "Aggregated project-wise engagement counters (views and clicks) per project or showcase item.",
+      "type": "object",
+      "properties": {
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120,
+          "pattern": "^surajkumarskc@gmail\\.com$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Project", "Showcase", "Case Study"]
+        },
+        "views": {
+          "type": "number"
+        },
+        "clicks": {
+          "type": "number"
+        },
+        "lastEngagedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerEmail",
+        "projectId",
+        "title",
+        "category",
+        "views",
+        "clicks",
+        "lastEngagedAt"
+      ]
+    },
+    "VisitorSourceMetric": {
+      "title": "VisitorSourceMetric",
+      "description": "Aggregated acquisition source breakdown: LinkedIn, Google, Direct, Referral.",
+      "type": "object",
+      "properties": {
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120,
+          "pattern": "^surajkumarskc@gmail\\.com$"
+        },
+        "sourceId": {
+          "type": "string",
+          "enum": ["linkedin", "google", "direct", "referral"]
+        },
+        "sourceName": {
+          "type": "string",
+          "enum": ["LinkedIn", "Google", "Direct", "Referral"]
+        },
+        "visits": {
+          "type": "number"
+        },
+        "lastVisitAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerEmail",
+        "sourceId",
+        "sourceName",
+        "visits",
+        "lastVisitAt"
       ]
     }
   },
   "firestore": {
-    "/portfolio_visits/{visitId}": {
+    "/visitor_sessions/{sessionId}": {
       "schema": {
-        "$ref": "#/entities/PortfolioVisit"
+        "$ref": "#/entities/VisitorSession"
       },
-      "description": "Write-once visitor logs created by portfolio visitors; read, list, and delete restricted strictly to verified owner surajkumarskc@gmail.com."
+      "description": "Tracks unique visitor sessions with firstVisit, lastVisit, country, device, and source."
+    },
+    "/visitor_events/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/VisitorEvent"
+      },
+      "description": "Tracks page views, CTA clicks, resume downloads, and project views."
+    },
+    "/contact_leads/{leadId}": {
+      "schema": {
+        "$ref": "#/entities/ContactLead"
+      },
+      "description": "Stores contact form submissions (name, company, email, purpose, message) readable only by the owner."
+    },
+    "/portfolio_projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/PortfolioProjectMetric"
+      },
+      "description": "Aggregated project-wise views and clicks counters."
+    },
+    "/visitor_sources/{sourceId}": {
+      "schema": {
+        "$ref": "#/entities/VisitorSourceMetric"
+      },
+      "description": "Aggregated traffic source counters for LinkedIn, Google, Direct, and Referral."
     }
   }
 }

@@ -2,12 +2,20 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Activity, ArrowRight, BarChart3, ChevronDown, FlaskConical, Workflow } from 'lucide-react';
 import { PROJECTS } from '../data/resumeData';
+import { trackProjectEngagement, trackVisitorEvent } from '../utils/visitorTracker';
 import Card3D from './Card3D';
 
 const PROJECT_ICONS = [Activity, BarChart3, FlaskConical, Workflow];
 
 export default function Projects() {
   const [openId, setOpenId] = useState<string | null>(PROJECTS[0].id);
+
+  const handleToggleProject = (project: (typeof PROJECTS)[number], isCurrentlyOpen: boolean) => {
+    setOpenId(isCurrentlyOpen ? null : project.id);
+    if (!isCurrentlyOpen) {
+      void trackProjectEngagement(project.id, project.title, 'Project', 'view').catch(() => {});
+    }
+  };
 
   return (
     <section
@@ -47,7 +55,7 @@ export default function Projects() {
                 {/* Accordion Header */}
                 <div className="p-5 sm:p-6 flex items-center justify-between gap-4">
                   <div
-                    onClick={() => setOpenId(isOpen ? null : project.id)}
+                    onClick={() => handleToggleProject(project, isOpen)}
                     className="flex items-start sm:items-center gap-4 cursor-pointer flex-1 min-w-0"
                   >
                     <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#00d4ff]/20 to-[#9d4edd]/20 border border-white/15 flex items-center justify-center text-[#00d4ff] shrink-0">
@@ -67,7 +75,7 @@ export default function Projects() {
                   {/* Tactile 3D Accordion Toggle Button */}
                   <button
                     type="button"
-                    onClick={() => setOpenId(isOpen ? null : project.id)}
+                    onClick={() => handleToggleProject(project, isOpen)}
                     aria-expanded={isOpen}
                     aria-label={isOpen ? `Collapse ${project.title}` : `Expand ${project.title}`}
                     className={`btn-3d !py-2 !px-3.5 text-xs ${
@@ -142,9 +150,14 @@ export default function Projects() {
                         <div className="pt-5">
                           <button
                             type="button"
-                            onClick={() =>
-                              document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-                            }
+                            onClick={() => {
+                              void trackVisitorEvent(
+                                'click',
+                                `ask_project_${project.id}`,
+                                `Ask About: ${project.title}`
+                              ).catch(() => {});
+                              document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                            }}
                             className="btn-3d btn-3d-primary text-xs !py-2 !px-4"
                           >
                             <span>Ask Me About This Project</span>

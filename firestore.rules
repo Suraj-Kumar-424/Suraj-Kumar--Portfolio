@@ -14,8 +14,19 @@ service cloud.firestore {
         id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidShortId(id) {
+      return id is string &&
+        id.size() >= 2 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function incoming() {
       return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
     }
 
     function isSignedIn() {
@@ -28,58 +39,54 @@ service cloud.firestore {
         request.auth.token.email == 'surajkumarskc@gmail.com';
     }
 
-    function isValidPortfolioVisit(data) {
+    // 1. visitor_sessions validator
+    function isValidVisitorSessionShape(data, sessionId) {
       return data.keys().hasAll([
           'ownerEmail',
           'sessionId',
-          'visitorType',
-          'visitorName',
-          'visitorEmail',
-          'companyOrTag',
-          'locationLabel',
+          'firstVisit',
+          'lastVisit',
+          'visitCount',
+          'country',
+          'city',
           'timezone',
           'deviceType',
           'browser',
           'os',
+          'sourceCategory',
           'referrer',
-          'landingPath',
-          'language',
-          'createdAt'
+          'visitorLabel',
+          'landingPath'
         ]) &&
         data.keys().hasOnly([
           'ownerEmail',
           'sessionId',
-          'visitorType',
-          'visitorName',
-          'visitorEmail',
-          'companyOrTag',
-          'locationLabel',
+          'firstVisit',
+          'lastVisit',
+          'visitCount',
+          'country',
+          'city',
           'timezone',
           'deviceType',
           'browser',
           'os',
+          'sourceCategory',
           'referrer',
-          'landingPath',
-          'language',
-          'createdAt'
+          'visitorLabel',
+          'landingPath'
         ]) &&
         data.ownerEmail is string &&
         data.ownerEmail == 'surajkumarskc@gmail.com' &&
         data.sessionId is string &&
-        data.sessionId.size() >= 8 &&
-        data.sessionId.size() <= 64 &&
-        data.sessionId.matches('^[a-zA-Z0-9_\\-]+$') &&
-        data.visitorType is string &&
-        data.visitorType in ['anonymous', 'referral', 'contact'] &&
-        data.visitorName is string &&
-        data.visitorName.size() >= 1 &&
-        data.visitorName.size() <= 120 &&
-        data.visitorEmail is string &&
-        data.visitorEmail.size() <= 180 &&
-        data.companyOrTag is string &&
-        data.companyOrTag.size() <= 120 &&
-        data.locationLabel is string &&
-        data.locationLabel.size() <= 140 &&
+        data.sessionId == sessionId &&
+        data.firstVisit is timestamp &&
+        data.lastVisit is timestamp &&
+        data.visitCount is int &&
+        data.visitCount >= 1 &&
+        data.country is string &&
+        data.country.size() <= 100 &&
+        data.city is string &&
+        data.city.size() <= 100 &&
         data.timezone is string &&
         data.timezone.size() <= 80 &&
         data.deviceType is string &&
@@ -88,13 +95,225 @@ service cloud.firestore {
         data.browser.size() <= 60 &&
         data.os is string &&
         data.os.size() <= 60 &&
+        data.sourceCategory is string &&
+        data.sourceCategory in ['LinkedIn', 'Google', 'Direct', 'Referral'] &&
         data.referrer is string &&
         data.referrer.size() <= 240 &&
+        data.visitorLabel is string &&
+        data.visitorLabel.size() <= 120 &&
         data.landingPath is string &&
-        data.landingPath.size() <= 240 &&
-        data.language is string &&
-        data.language.size() <= 32 &&
+        data.landingPath.size() <= 240;
+    }
+
+    function isValidVisitorSessionCreate(data, sessionId) {
+      return isValidVisitorSessionShape(data, sessionId) &&
+        data.visitCount == 1 &&
+        data.firstVisit == request.time &&
+        data.lastVisit == request.time;
+    }
+
+    function isValidVisitorSessionUpdate(data, prev, sessionId) {
+      return isValidVisitorSessionShape(data, sessionId) &&
+        data.diff(prev).affectedKeys().hasOnly([
+          'lastVisit',
+          'visitCount',
+          'country',
+          'city',
+          'timezone',
+          'deviceType',
+          'browser',
+          'os',
+          'visitorLabel',
+          'landingPath'
+        ]) &&
+        data.ownerEmail == prev.ownerEmail &&
+        data.sessionId == prev.sessionId &&
+        data.firstVisit == prev.firstVisit &&
+        data.lastVisit == request.time &&
+        data.visitCount == prev.visitCount + 1;
+    }
+
+    // 2. visitor_events validator
+    function isValidVisitorEvent(data) {
+      return data.keys().hasAll([
+          'ownerEmail',
+          'sessionId',
+          'eventType',
+          'targetId',
+          'targetLabel',
+          'sourceCategory',
+          'country',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerEmail',
+          'sessionId',
+          'eventType',
+          'targetId',
+          'targetLabel',
+          'sourceCategory',
+          'country',
+          'createdAt'
+        ]) &&
+        data.ownerEmail is string &&
+        data.ownerEmail == 'surajkumarskc@gmail.com' &&
+        data.sessionId is string &&
+        isValidId(data.sessionId) &&
+        data.eventType is string &&
+        data.eventType in ['page_view', 'click', 'resume_download', 'project_view'] &&
+        data.targetId is string &&
+        data.targetId.size() <= 100 &&
+        data.targetLabel is string &&
+        data.targetLabel.size() <= 160 &&
+        data.sourceCategory is string &&
+        data.sourceCategory in ['LinkedIn', 'Google', 'Direct', 'Referral'] &&
+        data.country is string &&
+        data.country.size() <= 100 &&
         data.createdAt == request.time;
+    }
+
+    // 3. contact_leads validator
+    function isValidContactLead(data) {
+      return data.keys().hasAll([
+          'ownerEmail',
+          'sessionId',
+          'name',
+          'company',
+          'email',
+          'purpose',
+          'message',
+          'country',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerEmail',
+          'sessionId',
+          'name',
+          'company',
+          'email',
+          'purpose',
+          'message',
+          'country',
+          'createdAt'
+        ]) &&
+        data.ownerEmail is string &&
+        data.ownerEmail == 'surajkumarskc@gmail.com' &&
+        data.sessionId is string &&
+        isValidId(data.sessionId) &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 120 &&
+        data.company is string &&
+        data.company.size() <= 120 &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 180 &&
+        data.purpose is string &&
+        data.purpose.size() <= 150 &&
+        data.message is string &&
+        data.message.size() >= 1 &&
+        data.message.size() <= 600 &&
+        data.country is string &&
+        data.country.size() <= 100 &&
+        data.createdAt == request.time;
+    }
+
+    // 4. portfolio_projects counter validator
+    function isValidProjectMetricShape(data, projectId) {
+      return data.keys().hasAll([
+          'ownerEmail',
+          'projectId',
+          'title',
+          'category',
+          'views',
+          'clicks',
+          'lastEngagedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerEmail',
+          'projectId',
+          'title',
+          'category',
+          'views',
+          'clicks',
+          'lastEngagedAt'
+        ]) &&
+        data.ownerEmail is string &&
+        data.ownerEmail == 'surajkumarskc@gmail.com' &&
+        data.projectId is string &&
+        data.projectId == projectId &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 160 &&
+        data.category is string &&
+        data.category in ['Project', 'Showcase', 'Case Study'] &&
+        data.views is int &&
+        data.views >= 0 &&
+        data.clicks is int &&
+        data.clicks >= 0 &&
+        data.lastEngagedAt == request.time;
+    }
+
+    function isValidProjectMetricCreate(data, projectId) {
+      return isValidProjectMetricShape(data, projectId) &&
+        data.views <= 1 &&
+        data.clicks <= 1 &&
+        (data.views + data.clicks) == 1;
+    }
+
+    function isValidProjectMetricUpdate(data, prev, projectId) {
+      return isValidProjectMetricShape(data, projectId) &&
+        data.diff(prev).affectedKeys().hasOnly(['views', 'clicks', 'lastEngagedAt']) &&
+        data.ownerEmail == prev.ownerEmail &&
+        data.projectId == prev.projectId &&
+        data.title == prev.title &&
+        data.category == prev.category &&
+        data.views >= prev.views &&
+        data.views <= prev.views + 1 &&
+        data.clicks >= prev.clicks &&
+        data.clicks <= prev.clicks + 1 &&
+        ((data.views - prev.views) + (data.clicks - prev.clicks)) == 1;
+    }
+
+    // 5. visitor_sources counter validator
+    function isValidSourceMetricShape(data, sourceId) {
+      return data.keys().hasAll([
+          'ownerEmail',
+          'sourceId',
+          'sourceName',
+          'visits',
+          'lastVisitAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerEmail',
+          'sourceId',
+          'sourceName',
+          'visits',
+          'lastVisitAt'
+        ]) &&
+        data.ownerEmail is string &&
+        data.ownerEmail == 'surajkumarskc@gmail.com' &&
+        data.sourceId is string &&
+        data.sourceId == sourceId &&
+        data.sourceId in ['linkedin', 'google', 'direct', 'referral'] &&
+        data.sourceName is string &&
+        data.sourceName in ['LinkedIn', 'Google', 'Direct', 'Referral'] &&
+        data.visits is int &&
+        data.visits >= 1 &&
+        data.lastVisitAt == request.time;
+    }
+
+    function isValidSourceMetricCreate(data, sourceId) {
+      return isValidSourceMetricShape(data, sourceId) && data.visits == 1;
+    }
+
+    function isValidSourceMetricUpdate(data, prev, sourceId) {
+      return isValidSourceMetricShape(data, sourceId) &&
+        data.diff(prev).affectedKeys().hasOnly(['visits', 'lastVisitAt']) &&
+        data.ownerEmail == prev.ownerEmail &&
+        data.sourceId == prev.sourceId &&
+        data.sourceName == prev.sourceName &&
+        data.visits == prev.visits + 1;
     }
 
     match /test/connection {
@@ -102,12 +321,44 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
-    match /portfolio_visits/{visitId} {
-      allow get: if isOwner() && isValidId(visitId);
+    match /visitor_sessions/{sessionId} {
+      allow get: if isOwner() && isValidId(sessionId);
       allow list: if isOwner() && resource.data.ownerEmail == 'surajkumarskc@gmail.com';
-      allow create: if isValidId(visitId) && isValidPortfolioVisit(incoming());
+      allow create: if isValidId(sessionId) && isValidVisitorSessionCreate(incoming(), sessionId);
+      allow update: if isValidId(sessionId) && isValidVisitorSessionUpdate(incoming(), existing(), sessionId);
+      allow delete: if isOwner() && isValidId(sessionId);
+    }
+
+    match /visitor_events/{eventId} {
+      allow get: if isOwner() && isValidId(eventId);
+      allow list: if isOwner() && resource.data.ownerEmail == 'surajkumarskc@gmail.com';
+      allow create: if isValidId(eventId) && isValidVisitorEvent(incoming());
       allow update: if false;
-      allow delete: if isOwner() && isValidId(visitId);
+      allow delete: if isOwner() && isValidId(eventId);
+    }
+
+    match /contact_leads/{leadId} {
+      allow get: if isOwner() && isValidId(leadId);
+      allow list: if isOwner() && resource.data.ownerEmail == 'surajkumarskc@gmail.com';
+      allow create: if isValidId(leadId) && isValidContactLead(incoming());
+      allow update: if false;
+      allow delete: if isOwner() && isValidId(leadId);
+    }
+
+    match /portfolio_projects/{projectId} {
+      allow get: if isOwner() && isValidShortId(projectId);
+      allow list: if isOwner() && resource.data.ownerEmail == 'surajkumarskc@gmail.com';
+      allow create: if isValidShortId(projectId) && isValidProjectMetricCreate(incoming(), projectId);
+      allow update: if isValidShortId(projectId) && isValidProjectMetricUpdate(incoming(), existing(), projectId);
+      allow delete: if isOwner() && isValidShortId(projectId);
+    }
+
+    match /visitor_sources/{sourceId} {
+      allow get: if isOwner() && isValidShortId(sourceId);
+      allow list: if isOwner() && resource.data.ownerEmail == 'surajkumarskc@gmail.com';
+      allow create: if isValidShortId(sourceId) && isValidSourceMetricCreate(incoming(), sourceId);
+      allow update: if isValidShortId(sourceId) && isValidSourceMetricUpdate(incoming(), existing(), sourceId);
+      allow delete: if isOwner() && isValidShortId(sourceId);
     }
   }
 }

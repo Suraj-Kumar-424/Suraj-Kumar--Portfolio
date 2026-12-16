@@ -21,7 +21,6 @@ import CaseStudies from './components/CaseStudies';
 import Certifications from './components/Certifications';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import CursorRing from './components/CursorRing';
 import ResumeModal from './components/ResumeModal';
 import FirebaseErrorBoundary from './components/FirebaseErrorBoundary';
 import PortfolioViewsModal, {
@@ -257,22 +256,7 @@ export default function App() {
 
   return (
     <FirebaseErrorBoundary>
-      <div className="relative min-h-screen w-full bg-[#0a0c12] text-white flex flex-col items-center">
-        {/* Clean Dark Ambient Grid Background */}
-        <div className="bg-animation" aria-hidden="true">
-          <div className="circuit" />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 75% 55% at 20% 10%, rgba(0, 212, 255, 0.09), transparent 65%), radial-gradient(ellipse 65% 50% at 85% 85%, rgba(157, 78, 221, 0.1), transparent 65%)',
-            }}
-          />
-        </div>
-
-        {/* 3D Cursor Ring */}
-        <CursorRing />
-
+      <div className="min-h-screen w-full bg-[#F7F5F0] text-[#1F1D18] flex flex-col">
         {/* Top Navigation */}
         <Navbar
           onOpenResume={() => setResumeOpen(true)}
@@ -282,13 +266,13 @@ export default function App() {
         />
 
         {/* Main Content */}
-        <main className="relative z-10 w-full flex flex-col items-center">
+        <main className="w-full flex flex-col">
           <Hero onOpenResume={() => setResumeOpen(true)} />
           <About />
-          <Skills />
           <Experience />
-          <Projects />
+          <Skills />
           <ProductShowcase />
+          <Projects />
           <CaseStudies />
           <Certifications onOpenResume={() => setResumeOpen(true)} />
           <Contact />

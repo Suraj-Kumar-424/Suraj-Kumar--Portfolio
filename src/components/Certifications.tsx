@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
 import { Award, FileText } from 'lucide-react';
 import { CERTIFICATIONS, CertificationItem } from '../data/resumeData';
 import { trackVisitorEvent } from '../utils/visitorTracker';
-import Card3D from './Card3D';
 
 interface CertificationsProps {
   onOpenResume: () => void;
@@ -33,12 +31,6 @@ const CATEGORY_LABEL: Record<CertificationItem['category'], string> = {
   delivery: 'Operations & PM',
 };
 
-const CATEGORY_GLOW: Record<CertificationItem['category'], string> = {
-  product: '#00d4ff',
-  'ai-data': '#9d4edd',
-  delivery: '#22d3ee',
-};
-
 export default function Certifications({ onOpenResume }: CertificationsProps) {
   const [filter, setFilter] = useState<CertFilter>('all');
 
@@ -48,43 +40,44 @@ export default function Certifications({ onOpenResume }: CertificationsProps) {
   return (
     <section
       id="certifications"
-      className="relative z-10 w-full py-24 bg-[#0d1018]/58 backdrop-blur-[2px] border-t border-white/[0.08]"
+      className="w-full bg-[#FFFFFF] text-[#1F1D18] py-20 sm:py-24 border-t border-black/[0.08]"
     >
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
-          className="section-title mb-4"
-        >
-          Certifications &amp; Credentials
-        </motion.h2>
-        <p className="text-center text-sm sm:text-base text-[#b3b3b3] max-w-2xl mx-auto mb-8">
-          Continuous learning across AI Product Management, Agile Scrum, SQL, Power BI, and Lean Six Sigma.
-        </p>
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="text-center max-w-2xl mx-auto mb-9">
+          <p className="cozy-kicker mb-2">Credentials</p>
+          <h2 className="cozy-heading mb-4">Certifications &amp; learning</h2>
+          <p className="text-sm sm:text-base text-[#5C5850]">
+            Continuous learning across AI Product Management, Agile Scrum, SQL, Power BI, and Lean
+            Six Sigma.
+          </p>
+        </div>
 
-        {/* Category Filter Buttons + Single Clean Resume Trigger */}
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
+        {/* Cozy Filter Tabs + Resume Button */}
+        <div className="flex flex-wrap items-center justify-center gap-4 mb-10">
           <div
-            className="flex flex-wrap items-center justify-center gap-2.5"
+            className="flex flex-wrap items-center justify-center gap-2"
             role="tablist"
             aria-label="Filter certifications"
           >
-            {CERT_FILTERS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={filter === tab.id}
-                onClick={() => setFilter(tab.id)}
-                className={`btn-3d text-xs sm:text-sm !py-2 !px-4 ${
-                  filter === tab.id ? 'btn-3d-glass-active' : 'btn-3d-glass'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {CERT_FILTERS.map((tab) => {
+              const isActive = filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setFilter(tab.id)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors border ${
+                    isActive
+                      ? 'bg-[#3D5A4C] text-white border-[#3D5A4C]'
+                      : 'bg-[#F7F5F0] text-[#5C5850] border-black/10 hover:text-[#1F1D18]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
           <button
@@ -97,38 +90,31 @@ export default function Certifications({ onOpenResume }: CertificationsProps) {
               ).catch(() => {});
               onOpenResume();
             }}
-            className="btn-3d btn-3d-outline text-xs sm:text-sm !py-2 !px-4"
+            className="cozy-btn-outline !text-xs !py-2 !px-4"
           >
-            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+            <FileText className="w-3.5 h-3.5 text-[#3D5A4C]" aria-hidden="true" />
             <span>View Full Resume</span>
           </button>
         </div>
 
-        {/* Clean Certifications Grid */}
+        {/* Warm Certification Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {visibleCerts.map((cert, idx) => (
-            <Card3D
+          {visibleCerts.map((cert) => (
+            <div
               key={cert.title}
-              delay={Math.min(idx * 0.04, 0.28)}
-              maxTilt={8}
-              glowColor={CATEGORY_GLOW[cert.category]}
-              className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-5 h-full"
+              className="rounded-2xl bg-[#F7F5F0]/75 hover:bg-[#F7F5F0] border border-black/[0.08] p-5 flex items-start gap-3.5 transition-colors"
             >
-              <div className="flex items-start gap-3.5 h-full">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00d4ff]/20 to-[#9d4edd]/20 border border-white/15 flex items-center justify-center text-[#00d4ff] shrink-0">
-                  <Award className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-semibold text-white leading-snug">
-                    {cert.title}
-                  </h3>
-                  <p className="text-xs text-[#9ca3af] mt-1.5">
-                    {CATEGORY_LABEL[cert.category]}
-                    {cert.issuer ? ` · ${cert.issuer}` : ''}
-                  </p>
-                </div>
+              <div className="w-9 h-9 rounded-xl bg-[#E8EFEA] text-[#3D5A4C] flex items-center justify-center shrink-0">
+                <Award className="w-4 h-4" aria-hidden="true" />
               </div>
-            </Card3D>
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-[#1F1D18] leading-snug">{cert.title}</h3>
+                <p className="text-xs text-[#5C5850] mt-1">
+                  {CATEGORY_LABEL[cert.category]}
+                  {cert.issuer ? ` · ${cert.issuer}` : ''}
+                </p>
+              </div>
+            </div>
           ))}
         </div>
       </div>

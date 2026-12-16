@@ -17,6 +17,9 @@ export const db = (() => {
       app,
       {
         experimentalForceLongPolling: true,
+        experimentalLongPollingOptions: {
+          timeoutSeconds: 5,
+        },
       },
       firebaseConfig.firestoreDatabaseId
     );
@@ -89,7 +92,16 @@ export async function testConnection(): Promise<void> {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+      try {
+        const res = await fetch(
+          `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/test/connection?key=${firebaseConfig.apiKey}`
+        );
+        if (res.status !== 200 && res.status !== 404) {
+          console.error('Please check your Firebase configuration.');
+        }
+      } catch {
+        console.error('Please check your Firebase configuration.');
+      }
     }
   }
 }

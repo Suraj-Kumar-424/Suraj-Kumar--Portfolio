@@ -325,7 +325,7 @@ service cloud.firestore {
       allow get: if isOwner() && isValidId(sessionId);
       allow list: if isOwner() && resource.data.ownerEmail == 'surajkumarskc@gmail.com';
       allow create: if isValidId(sessionId) && isValidVisitorSessionCreate(incoming(), sessionId);
-      allow update: if isValidId(sessionId) && isValidVisitorSessionUpdate(incoming(), existing(), sessionId);
+      allow update: if resource != null && isValidId(sessionId) && isValidVisitorSessionUpdate(incoming(), existing(), sessionId);
       allow delete: if isOwner() && isValidId(sessionId);
     }
 
@@ -349,7 +349,7 @@ service cloud.firestore {
       allow get: if isOwner() && isValidShortId(projectId);
       allow list: if isOwner() && resource.data.ownerEmail == 'surajkumarskc@gmail.com';
       allow create: if isValidShortId(projectId) && isValidProjectMetricCreate(incoming(), projectId);
-      allow update: if isValidShortId(projectId) && isValidProjectMetricUpdate(incoming(), existing(), projectId);
+      allow update: if resource != null && isValidShortId(projectId) && isValidProjectMetricUpdate(incoming(), existing(), projectId);
       allow delete: if isOwner() && isValidShortId(projectId);
     }
 
@@ -357,7 +357,7 @@ service cloud.firestore {
       allow get: if isOwner() && isValidShortId(sourceId);
       allow list: if isOwner() && resource.data.ownerEmail == 'surajkumarskc@gmail.com';
       allow create: if isValidShortId(sourceId) && isValidSourceMetricCreate(incoming(), sourceId);
-      allow update: if isValidShortId(sourceId) && isValidSourceMetricUpdate(incoming(), existing(), sourceId);
+      allow update: if resource != null && isValidShortId(sourceId) && isValidSourceMetricUpdate(incoming(), existing(), sourceId);
       allow delete: if isOwner() && isValidShortId(sourceId);
     }
   }

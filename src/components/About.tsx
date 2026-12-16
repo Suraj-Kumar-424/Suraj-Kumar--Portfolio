@@ -1,20 +1,14 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
 import {
-  ArrowRight,
   BarChart3,
   BrainCircuit,
   Check,
   Download,
   GraduationCap,
   Kanban,
-  Mail,
-  MapPin,
-  Phone,
 } from 'lucide-react';
 import { EDUCATION, PROFILE } from '../data/resumeData';
 import { downloadResumePdf, scrollToSection } from '../utils/portfolioActions';
-import Card3D from './Card3D';
 
 const PILLAR_ICONS = [BarChart3, Kanban, BrainCircuit];
 
@@ -27,189 +21,93 @@ export default function About() {
     window.setTimeout(() => setDownloaded(false), 2600);
   };
 
-  const scrollTo = (id: string) => {
-    scrollToSection(id);
-  };
-
   return (
-    <section
-      id="about"
-      className="relative z-10 w-full py-24 bg-[#0d1018]/58 backdrop-blur-[2px] border-t border-white/[0.08]"
-    >
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
-          className="section-title mb-14"
-        >
-          About Me
-        </motion.h2>
+    <section id="about" className="w-full bg-[#F7F5F0] text-[#1F1D18] py-20 sm:py-24">
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10">
+        {/* Conversational Heading */}
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <p className="cozy-kicker mb-2">About Me</p>
+          <h2 className="cozy-heading mb-5">My story &amp; how I work</h2>
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Column: 3D Gradient-Framed Profile Card */}
-          <div className="lg:col-span-4 flex flex-col items-center">
-            <div className="w-full max-w-[380px]">
-              <Card3D
-                maxTilt={9}
-                float
-                glowColor="#00d4ff"
-                className="w-full rounded-[24px] p-[2px] bg-gradient-to-br from-[#00d4ff] via-[#6b7bff] to-[#9d4edd]"
+        {/* Warm Narrative Paragraphs */}
+        <div className="max-w-3xl mx-auto text-center space-y-5 text-base sm:text-[17px] text-[#5C5850] leading-[1.8]">
+          {PROFILE.aboutStory.map((paragraph, idx) => (
+            <p key={idx}>{paragraph}</p>
+          ))}
+        </div>
+
+        {/* Gentle Centered Actions */}
+        <div className="flex flex-wrap items-center justify-center gap-4 mt-9">
+          <button
+            type="button"
+            onClick={() => scrollToSection('experience')}
+            className="cozy-btn-outline"
+          >
+            See My Experience
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownload}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#3D5A4C] hover:text-[#2E463B] underline underline-offset-4 cursor-pointer transition-colors px-2 py-2"
+          >
+            {downloaded ? (
+              <>
+                <Check className="w-4 h-4" aria-hidden="true" />
+                <span>Resume Downloaded</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4" aria-hidden="true" />
+                <span>Download Full Resume</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* 3 Cozy Pillars */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-14">
+          {PROFILE.pillars.map((pillar, idx) => {
+            const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
+            return (
+              <div
+                key={pillar.title}
+                className="bg-white rounded-2xl border border-black/[0.08] p-6 sm:p-7 shadow-[0_4px_20px_rgba(31,29,24,0.03)]"
               >
-                <div className="rounded-[22px] bg-[#111319]/95 p-7 flex flex-col items-center text-center">
-                  <div className="w-36 h-36 rounded-full p-[2.5px] bg-gradient-to-br from-[#00d4ff] to-[#9d4edd] mb-5 shadow-[0_10px_28px_rgba(0,212,255,0.22)]">
-                    <div className="w-full h-full rounded-full overflow-hidden bg-[#12141c]">
-                      <img
-                        src="/assets/aistudio/image_9c7168e5.png"
-                        alt="Suraj Kumar"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-center scale-[1.12]"
-                      />
-                    </div>
-                  </div>
-
-                  <h3 className="text-xl font-bold text-white">{PROFILE.name}</h3>
-                  <p className="text-xs text-[#00d4ff] font-medium mt-1">
-                    Associate Product Manager
-                  </p>
-                  <p className="text-xs text-[#b3b3b3] mt-0.5">
-                    Analytics &amp; Product Insights
-                  </p>
-
-                  <div className="w-full border-t border-white/10 my-5 pt-4 space-y-2.5 text-left text-xs text-[#b3b3b3]">
-                    <div className="flex items-center gap-2.5">
-                      <MapPin className="w-4 h-4 text-[#00d4ff] shrink-0" aria-hidden="true" />
-                      <span>{PROFILE.location}</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Phone className="w-4 h-4 text-[#00d4ff] shrink-0" aria-hidden="true" />
-                      <span className="font-mono tabular-nums">{PROFILE.phone}</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Mail className="w-4 h-4 text-[#9d4edd] shrink-0" aria-hidden="true" />
-                      <span className="truncate">{PROFILE.email}</span>
-                    </div>
-                  </div>
-
-                  <div className="w-full flex flex-col gap-3">
-                    <button
-                      type="button"
-                      onClick={handleDownload}
-                      className="btn-3d btn-3d-primary w-full text-xs sm:text-sm !py-2.5"
-                    >
-                      {downloaded ? (
-                        <>
-                          <Check className="w-4 h-4" aria-hidden="true" />
-                          <span>Resume Downloaded!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Download className="w-4 h-4" aria-hidden="true" />
-                          <span>Download Full Resume</span>
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollTo('contact')}
-                      className="btn-3d btn-3d-outline w-full text-xs sm:text-sm !py-2"
-                    >
-                      <span>Get in Touch</span>
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
+                <div className="w-11 h-11 rounded-xl bg-[#E8EFEA] text-[#3D5A4C] flex items-center justify-center mb-4">
+                  <Icon className="w-5 h-5" aria-hidden="true" />
                 </div>
-              </Card3D>
-            </div>
-          </div>
-
-          {/* Right Column: Story, 3 Focus Areas, Education */}
-          <div className="lg:col-span-8 flex flex-col gap-6">
-            <Card3D
-              maxTilt={3}
-              glowColor="#00d4ff"
-              className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-6 sm:p-7"
-            >
-              <h3 className="text-xl sm:text-2xl font-bold text-[#00d4ff] mb-3.5">My Story</h3>
-              <div className="space-y-3.5 text-[#c8cdd6] leading-[1.75] text-sm sm:text-base">
-                {PROFILE.aboutStory.map((paragraph, index) => (
-                  <p key={index}>{paragraph}</p>
-                ))}
+                <h3 className="text-base font-bold text-[#1F1D18] mb-2">{pillar.title}</h3>
+                <p className="text-sm text-[#5C5850] leading-relaxed">{pillar.desc}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-3 mt-6">
-                <button
-                  type="button"
-                  onClick={() => scrollTo('experience')}
-                  className="btn-3d btn-3d-outline text-xs sm:text-sm !py-2 !px-4"
-                >
-                  <span>See Career Journey</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollTo('product-showcase')}
-                  className="btn-3d btn-3d-glass text-xs sm:text-sm !py-2 !px-4"
-                >
-                  <span>Browse Live Work</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#00d4ff]" aria-hidden="true" />
-                </button>
+            );
+          })}
+        </div>
+
+        {/* Simple Education Block */}
+        <div className="mt-14 pt-12 border-t border-black/[0.08]">
+          <p className="cozy-kicker text-center block mb-6">Education</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {EDUCATION.map((edu) => (
+              <div
+                key={edu.degree}
+                className="bg-white rounded-2xl border border-black/[0.08] p-5 sm:p-6 flex items-start gap-4"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#EFECE6] text-[#3D5A4C] flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="text-sm sm:text-base font-bold text-[#1F1D18] leading-snug">
+                    {edu.degree}
+                  </h4>
+                  <p className="text-sm text-[#5C5850] mt-1">{edu.institution}</p>
+                  <p className="text-xs font-mono tabular-nums text-[#3D5A4C] font-medium mt-1.5">
+                    {edu.period}
+                  </p>
+                </div>
               </div>
-            </Card3D>
-
-            {/* 3 Focus Area Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {PROFILE.pillars.map((pillar, idx) => {
-                const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
-                return (
-                  <Card3D
-                    key={pillar.title}
-                    delay={idx * 0.08}
-                    maxTilt={8}
-                    glowColor={idx === 1 ? '#9d4edd' : '#00d4ff'}
-                    className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-5 h-full"
-                  >
-                    <div className="flex flex-col items-start h-full">
-                      <div className="w-11 h-11 rounded-xl bg-[#00d4ff]/12 border border-[#00d4ff]/30 flex items-center justify-center text-[#00d4ff] mb-3.5">
-                        <Icon className="w-5 h-5" aria-hidden="true" />
-                      </div>
-                      <h4 className="text-base font-semibold text-white mb-2">{pillar.title}</h4>
-                      <p className="text-xs sm:text-sm text-[#b3b3b3] leading-relaxed">
-                        {pillar.desc}
-                      </p>
-                    </div>
-                  </Card3D>
-                );
-              })}
-            </div>
-
-            {/* Education Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              {EDUCATION.map((edu, idx) => (
-                <Card3D
-                  key={edu.degree}
-                  delay={idx * 0.1}
-                  maxTilt={7}
-                  glowColor="#9d4edd"
-                  className="rounded-2xl bg-[#10131d]/75 backdrop-blur-md border border-white/12 p-5 h-full"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-[#9d4edd]/15 border border-[#9d4edd]/35 flex items-center justify-center text-[#c084fc] shrink-0">
-                      <GraduationCap className="w-5 h-5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-white text-sm sm:text-base leading-snug">
-                        {edu.degree}
-                      </p>
-                      <p className="text-xs sm:text-sm text-[#b3b3b3] mt-1">{edu.institution}</p>
-                      <p className="text-xs font-mono tabular-nums text-[#00d4ff] mt-1.5">
-                        {edu.period}
-                      </p>
-                    </div>
-                  </div>
-                </Card3D>
-              ))}
-            </div>
+            ))}
           </div>
         </div>
       </div>

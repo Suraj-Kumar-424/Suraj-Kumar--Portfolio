@@ -258,11 +258,117 @@ async function resolveGeoOnce(): Promise<{ country: string; city: string }> {
   return geoPromise;
 }
 
-function isNotFoundError(error: unknown): boolean {
+const KNOWN_DOCS_KEY = 'sk_portfolio_known_docs_v1';
+const knownDocsInMemory = new Set<string>();
+let knownDocsLoaded = false;
+
+function loadKnownDocs(): Set<string> {
+  if (!knownDocsLoaded && typeof window !== 'undefined') {
+    knownDocsLoaded = true;
+    try {
+      const raw = window.localStorage.getItem(KNOWN_DOCS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.slice(-80).forEach((entry) => {
+            if (typeof entry === 'string') knownDocsInMemory.add(entry);
+          });
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }
+  return knownDocsInMemory;
+}
+
+function markKnownDoc(docPath: string): void {
+  const set = loadKnownDocs();
+  if (set.has(docPath)) return;
+  set.add(docPath);
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(KNOWN_DOCS_KEY, JSON.stringify(Array.from(set).slice(-80)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+}
+
+function unmarkKnownDoc(docPath: string): void {
+  const set = loadKnownDocs();
+  if (!set.has(docPath)) return;
+  set.delete(docPath);
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(KNOWN_DOCS_KEY, JSON.stringify(Array.from(set)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+}
+
+function isUpsertFallbackError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
-  const code = String((error as { code?: unknown }).code ?? '');
+  const code = String((error as { code?: unknown }).code ?? '').toLowerCase();
   const msg = String((error as { message?: unknown }).message ?? '');
-  return code === 'not-found' || /no document to update/i.test(msg);
+  return (
+    code === 'not-found' ||
+    code === 'permission-denied' ||
+    code === 'already-exists' ||
+    /no document to update|missing or insufficient permissions|already exists/i.test(msg)
+  );
+}
+
+/**
+ * Upserts a write-only counter or session document without needing read (`get`) permission.
+ * Note: Under strict Firestore rules where `allow update` inspects `resource.data`, calling `updateDoc`
+ * on a non-existent document throws `permission-denied`, and calling `setDoc` on an existing counter
+ * document throws `permission-denied`. Trying create first for unseen docs (and update first for known
+ * docs) with fallback handles both cases cleanly.
+ */
+async function safeUpsertDoc(
+  docPath: string,
+  createFn: () => Promise<void>,
+  updateFn: () => Promise<void>
+): Promise<void> {
+  const known = loadKnownDocs().has(docPath);
+
+  if (known) {
+    try {
+      await updateFn();
+      return;
+    } catch (updateErr) {
+      if (!isUpsertFallbackError(updateErr)) {
+        handleFirestoreError(updateErr, OperationType.UPDATE, docPath);
+      }
+      try {
+        await createFn();
+        markKnownDoc(docPath);
+        return;
+      } catch (createErr) {
+        unmarkKnownDoc(docPath);
+        handleFirestoreError(createErr, OperationType.CREATE, docPath);
+      }
+    }
+  } else {
+    try {
+      await createFn();
+      markKnownDoc(docPath);
+      return;
+    } catch (createErr) {
+      if (!isUpsertFallbackError(createErr)) {
+        handleFirestoreError(createErr, OperationType.CREATE, docPath);
+      }
+      try {
+        await updateFn();
+        markKnownDoc(docPath);
+        return;
+      } catch (updateErr) {
+        handleFirestoreError(updateErr, OperationType.UPDATE, docPath);
+      }
+    }
+  }
 }
 
 /**
@@ -308,60 +414,47 @@ export async function trackPortfolioLanding(): Promise<void> {
     sessionUpdatePayload.city = geo.city;
   }
 
-  try {
-    await updateDoc(sessionRef, sessionUpdatePayload);
-  } catch (updateErr) {
-    if (isNotFoundError(updateErr)) {
-      try {
-        await setDoc(sessionRef, {
-          ownerEmail: OWNER_EMAIL,
-          sessionId,
-          firstVisit: serverTimestamp(),
-          lastVisit: serverTimestamp(),
-          visitCount: 1,
-          country: geo.country,
-          city: geo.city,
-          timezone,
-          deviceType,
-          browser,
-          os,
-          sourceCategory: sourceName,
-          referrer: referrerHost,
-          visitorLabel,
-          landingPath,
-        });
-      } catch (createErr) {
-        handleFirestoreError(createErr, OperationType.CREATE, `${SESSIONS_COLLECTION}/${sessionId}`);
-      }
-    } else {
-      handleFirestoreError(updateErr, OperationType.UPDATE, `${SESSIONS_COLLECTION}/${sessionId}`);
-    }
-  }
+  await safeUpsertDoc(
+    `${SESSIONS_COLLECTION}/${sessionId}`,
+    () =>
+      setDoc(sessionRef, {
+        ownerEmail: OWNER_EMAIL,
+        sessionId,
+        firstVisit: serverTimestamp(),
+        lastVisit: serverTimestamp(),
+        visitCount: 1,
+        country: geo.country,
+        city: geo.city,
+        timezone,
+        deviceType,
+        browser,
+        os,
+        sourceCategory: sourceName,
+        referrer: referrerHost,
+        visitorLabel,
+        landingPath,
+      }),
+    () => updateDoc(sessionRef, sessionUpdatePayload)
+  );
 
   // B. Increment visitor_sources/{sourceId}
   const sourceRef = doc(db, SOURCES_COLLECTION, sourceId);
-  try {
-    await updateDoc(sourceRef, {
-      visits: increment(1),
-      lastVisitAt: serverTimestamp(),
-    });
-  } catch (updateErr) {
-    if (isNotFoundError(updateErr)) {
-      try {
-        await setDoc(sourceRef, {
-          ownerEmail: OWNER_EMAIL,
-          sourceId,
-          sourceName,
-          visits: 1,
-          lastVisitAt: serverTimestamp(),
-        });
-      } catch (createErr) {
-        handleFirestoreError(createErr, OperationType.CREATE, `${SOURCES_COLLECTION}/${sourceId}`);
-      }
-    } else {
-      handleFirestoreError(updateErr, OperationType.UPDATE, `${SOURCES_COLLECTION}/${sourceId}`);
-    }
-  }
+  await safeUpsertDoc(
+    `${SOURCES_COLLECTION}/${sourceId}`,
+    () =>
+      setDoc(sourceRef, {
+        ownerEmail: OWNER_EMAIL,
+        sourceId,
+        sourceName,
+        visits: 1,
+        lastVisitAt: serverTimestamp(),
+      }),
+    () =>
+      updateDoc(sourceRef, {
+        visits: increment(1),
+        lastVisitAt: serverTimestamp(),
+      })
+  );
 
   // C. Log initial page_view event
   const eventId = generateSafeId('ev');
@@ -435,30 +528,24 @@ export async function trackProjectEngagement(
   loggedProjectsThisTab.add(dedupeKey);
 
   const projectRef = doc(db, PROJECTS_COLLECTION, projectId);
-  try {
-    await updateDoc(projectRef, {
-      ...(action === 'view' ? { views: increment(1) } : { clicks: increment(1) }),
-      lastEngagedAt: serverTimestamp(),
-    });
-  } catch (updateErr) {
-    if (isNotFoundError(updateErr)) {
-      try {
-        await setDoc(projectRef, {
-          ownerEmail: OWNER_EMAIL,
-          projectId,
-          title: clip(title, 160) || projectId,
-          category,
-          views: action === 'view' ? 1 : 0,
-          clicks: action === 'click' ? 1 : 0,
-          lastEngagedAt: serverTimestamp(),
-        });
-      } catch (createErr) {
-        handleFirestoreError(createErr, OperationType.CREATE, `${PROJECTS_COLLECTION}/${projectId}`);
-      }
-    } else {
-      handleFirestoreError(updateErr, OperationType.UPDATE, `${PROJECTS_COLLECTION}/${projectId}`);
-    }
-  }
+  await safeUpsertDoc(
+    `${PROJECTS_COLLECTION}/${projectId}`,
+    () =>
+      setDoc(projectRef, {
+        ownerEmail: OWNER_EMAIL,
+        projectId,
+        title: clip(title, 160) || projectId,
+        category,
+        views: action === 'view' ? 1 : 0,
+        clicks: action === 'click' ? 1 : 0,
+        lastEngagedAt: serverTimestamp(),
+      }),
+    () =>
+      updateDoc(projectRef, {
+        ...(action === 'view' ? { views: increment(1) } : { clicks: increment(1) }),
+        lastEngagedAt: serverTimestamp(),
+      })
+  );
 
   await trackVisitorEvent(
     action === 'view' ? 'project_view' : 'click',

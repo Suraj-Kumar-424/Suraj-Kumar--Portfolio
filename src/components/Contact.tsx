@@ -1,19 +1,9 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  Check,
-  CheckCircle2,
-  Download,
-  Linkedin,
-  Loader2,
-  Mail,
-  Phone,
-  Send,
-} from 'lucide-react';
+import { Check, CheckCircle2, Download, Linkedin, Loader2, Mail, Phone } from 'lucide-react';
 import { PROFILE } from '../data/resumeData';
 import { copyToClipboard, downloadResumePdf } from '../utils/portfolioActions';
 import { saveContactLead, trackVisitorEvent } from '../utils/visitorTracker';
-import Card3D from './Card3D';
 
 interface FormErrors {
   name?: string;
@@ -108,8 +98,7 @@ async function fetchJsonWithRetry(
     } catch (err) {
       window.clearTimeout(timerId);
       if (timedOut) {
-        const timeoutErr = new Error('TIMEOUT');
-        throw timeoutErr;
+        throw new Error('TIMEOUT');
       }
       if (options.externalSignal?.aborted) {
         throw new Error('CANCELLED');
@@ -239,7 +228,6 @@ export default function Contact() {
             APPS_SCRIPT_URL,
             {
               method: 'POST',
-              // text/plain avoids CORS preflight latency with Google Apps Script Web Apps
               headers: {
                 'Content-Type': 'text/plain;charset=utf-8',
               },
@@ -258,7 +246,6 @@ export default function Contact() {
             { maxAttempts: 2, timeoutMs: 8000, externalSignal: requestController.signal }
           )
         : (() => {
-            // FormData avoids the CORS OPTIONS preflight round-trip for faster delivery
             const formData = new FormData();
             formData.append('_subject', fullEmailSubject);
             formData.append('_replyto', trimmedEmail);
@@ -325,274 +312,264 @@ export default function Contact() {
     showFeedback(`${label} copied: ${value}`);
   };
 
-  const socials = [
-    {
-      label: 'Email',
-      href: `mailto:${RECIPIENT_EMAIL}`,
-      copyValue: RECIPIENT_EMAIL,
-      color: '#EA4335',
-      icon: Mail,
-    },
-    {
-      label: 'LinkedIn',
-      href: PROFILE.linkedin,
-      copyValue: '',
-      color: '#0077B5',
-      icon: Linkedin,
-    },
-    {
-      label: 'Call',
-      href: `tel:${PROFILE.phone.replace(/\s+/g, '')}`,
-      copyValue: PROFILE.phone,
-      color: '#00d4ff',
-      icon: Phone,
-    },
-  ];
-
   return (
     <section
       id="contact"
-      className="relative z-10 w-full py-24 border-t border-white/[0.08]"
-      style={{
-        background: 'radial-gradient(ellipse at top, rgba(10,12,18,0.48), rgba(14,16,24,0.68))',
-      }}
+      className="w-full bg-[#F7F5F0] text-[#1F1D18] py-20 sm:py-24 border-t border-black/[0.08]"
     >
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
-        <Card3D
-          maxTilt={3.5}
-          glowColor="#00d4ff"
-          className="rounded-[24px] bg-[#10131d]/78 border border-white/15 backdrop-blur-xl p-7 sm:p-12"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
-            {/* Left Column */}
-            <div className="flex flex-col justify-center gap-4">
-              <h2 className="text-3xl sm:text-4xl font-extrabold gradient-text">
-                Let&apos;s Connect
-              </h2>
-              <p className="text-lg font-medium text-[#e2e8f0]">
-                Looking for someone who bridges product thinking, analytics, and real-world
-                operations?
-              </p>
-              <p className="text-sm sm:text-base text-[#b3b3b3] leading-relaxed">
-                I&apos;m always glad to talk about Associate Product Manager, Product Analytics,
-                Power BI strategy, or practical AI product roles. Send a quick note using the form —
-                it delivers directly to{' '}
-                <span className="text-white font-medium">{RECIPIENT_EMAIL}</span> in a structured
-                email format, and I reply personally.
-              </p>
+      <div className="max-w-3xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="text-center max-w-xl mx-auto mb-10">
+          <p className="cozy-kicker mb-2">Say Hello</p>
+          <h2 className="cozy-heading mb-4">Let&apos;s connect</h2>
+          <p className="text-sm sm:text-base text-[#5C5850] leading-relaxed">
+            Open to Associate Product Manager, Product Analytics, Power BI strategy, and AI product
+            roles. Send a note below — it arrives directly at{' '}
+            <span className="font-semibold text-[#1F1D18]">{RECIPIENT_EMAIL}</span>, and I reply
+            personally.
+          </p>
+        </div>
 
-              <div className="text-xs sm:text-sm text-[#b3b3b3] space-y-1.5 pt-1 font-mono tabular-nums">
-                <p>
-                  Phone: <span className="text-white">{PROFILE.phone}</span>
-                </p>
-                <p>
-                  Location: <span className="font-sans text-white">{PROFILE.location}</span>
-                </p>
-                <p>
-                  Email: <span className="font-sans text-[#00d4ff]">{RECIPIENT_EMAIL}</span>
-                </p>
-              </div>
-
-              {/* 3D Glowing Social Buttons */}
-              <div className="flex flex-wrap gap-3 pt-3">
-                {socials.map((s) => {
-                  const Icon = s.icon;
-                  return (
-                    <a
-                      key={s.label}
-                      href={s.href}
-                      target={s.href.startsWith('http') ? '_blank' : undefined}
-                      rel={s.href.startsWith('http') ? 'noreferrer' : undefined}
-                      onClick={() => {
-                        void trackVisitorEvent(
-                          'click',
-                          `contact_social_${s.label.toLowerCase()}`,
-                          `Contact Social: ${s.label}`
-                        ).catch(() => {});
-                        if (s.copyValue) {
-                          void handleCopyContact(s.label, s.copyValue);
-                        }
-                      }}
-                      className="btn-3d btn-3d-social text-sm"
-                      style={{ ['--glow' as string]: s.color }}
-                    >
-                      <Icon className="w-4 h-4" aria-hidden="true" />
-                      <span>{s.label}</span>
-                    </a>
-                  );
-                })}
-
-                <button
-                  type="button"
-                  onClick={handleDownloadResume}
-                  className="btn-3d btn-3d-social text-sm"
-                  style={{ ['--glow' as string]: '#9d4edd' }}
+        {/* Warm Cozy Contact Card */}
+        <div className="rounded-3xl bg-white border border-black/[0.08] p-6 sm:p-9 shadow-[0_12px_36px_rgba(31,29,24,0.05)]">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="block text-xs font-semibold text-[#1F1D18] mb-1.5"
                 >
-                  {downloaded ? (
-                    <>
-                      <Check className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-                      <span>Downloaded!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-4 h-4" aria-hidden="true" />
-                      <span>Resume PDF</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {actionFeedback && (
-                <p className="text-xs font-medium text-[#00d4ff] pt-1">{actionFeedback}</p>
-              )}
-            </div>
-
-            {/* Right Column: Floating-Label Contact Form */}
-            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-              <div className="relative">
+                  Your Name *
+                </label>
                 <input
                   id="contact-name"
                   name="name"
                   type="text"
                   autoComplete="name"
-                  placeholder=" "
+                  placeholder="e.g. Priya Sharma"
                   value={name}
                   onChange={(e) => {
                     clearSentNotice();
                     setName(e.target.value);
                     if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                   }}
-                  className="floating-input"
+                  className="cozy-input"
                 />
-                <label htmlFor="contact-name" className="floating-label">
-                  Name *
-                </label>
-                {errors.name && <p className="text-xs text-[#ff6b6b] mt-1.5">{errors.name}</p>}
+                {errors.name && (
+                  <p className="text-xs font-medium text-red-700 mt-1.5">{errors.name}</p>
+                )}
               </div>
 
-              <div className="relative">
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className="block text-xs font-semibold text-[#1F1D18] mb-1.5"
+                >
+                  Email Address *
+                </label>
                 <input
                   id="contact-email"
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder=" "
+                  placeholder="you@company.com"
                   value={email}
                   onChange={(e) => {
                     clearSentNotice();
                     setEmail(e.target.value);
                     if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                   }}
-                  className="floating-input"
+                  className="cozy-input"
                 />
-                <label htmlFor="contact-email" className="floating-label">
-                  Email *
+                {errors.email && (
+                  <p className="text-xs font-medium text-red-700 mt-1.5">{errors.email}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label
+                  htmlFor="contact-company"
+                  className="block text-xs font-semibold text-[#1F1D18] mb-1.5"
+                >
+                  Company <span className="font-normal text-[#858076]">(Optional)</span>
                 </label>
-                {errors.email && <p className="text-xs text-[#ff6b6b] mt-1.5">{errors.email}</p>}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="relative">
-                  <input
-                    id="contact-company"
-                    name="company"
-                    type="text"
-                    autoComplete="organization"
-                    maxLength={120}
-                    placeholder=" "
-                    value={company}
-                    onChange={(e) => {
-                      clearSentNotice();
-                      setCompany(e.target.value);
-                    }}
-                    className="floating-input"
-                  />
-                  <label htmlFor="contact-company" className="floating-label">
-                    Company (Optional)
-                  </label>
-                </div>
-
-                <div className="relative">
-                  <input
-                    id="contact-subject"
-                    name="subject"
-                    type="text"
-                    maxLength={120}
-                    placeholder=" "
-                    value={subject}
-                    onChange={(e) => {
-                      clearSentNotice();
-                      setSubject(e.target.value);
-                    }}
-                    className="floating-input"
-                  />
-                  <label htmlFor="contact-subject" className="floating-label">
-                    Purpose / Subject (Optional)
-                  </label>
-                </div>
-              </div>
-
-              <div className="relative">
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={4}
-                  maxLength={500}
-                  placeholder=" "
-                  value={message}
+                <input
+                  id="contact-company"
+                  name="company"
+                  type="text"
+                  autoComplete="organization"
+                  maxLength={120}
+                  placeholder="Organization name"
+                  value={company}
                   onChange={(e) => {
                     clearSentNotice();
-                    setMessage(e.target.value);
-                    if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+                    setCompany(e.target.value);
                   }}
-                  className="floating-input"
+                  className="cozy-input"
                 />
-                <label htmlFor="contact-message" className="floating-label">
-                  Message * (Max 500)
-                </label>
-                <div className="text-right text-xs font-mono tabular-nums text-[#b3b3b3] mt-1">
-                  {message.length}/500
-                </div>
-                {errors.message && <p className="text-xs text-[#ff6b6b] mt-1">{errors.message}</p>}
               </div>
 
-              <AnimatePresence mode="wait">
-                {submitStatus === 'sent' && (
-                  <motion.div
-                    key="sent"
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    className="flex items-center gap-2.5 rounded-xl bg-emerald-500/12 border border-emerald-400/35 px-4 py-3.5 text-sm font-semibold text-emerald-300"
-                  >
-                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{statusMessage}</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <div>
+                <label
+                  htmlFor="contact-subject"
+                  className="block text-xs font-semibold text-[#1F1D18] mb-1.5"
+                >
+                  Topic / Purpose <span className="font-normal text-[#858076]">(Optional)</span>
+                </label>
+                <input
+                  id="contact-subject"
+                  name="subject"
+                  type="text"
+                  maxLength={120}
+                  placeholder="Role, consulting, or chat"
+                  value={subject}
+                  onChange={(e) => {
+                    clearSentNotice();
+                    setSubject(e.target.value);
+                  }}
+                  className="cozy-input"
+                />
+              </div>
+            </div>
 
+            <div>
+              <label
+                htmlFor="contact-message"
+                className="block text-xs font-semibold text-[#1F1D18] mb-1.5"
+              >
+                Message *
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows={4}
+                maxLength={500}
+                placeholder="Share a quick note about your team, role, or project..."
+                value={message}
+                onChange={(e) => {
+                  clearSentNotice();
+                  setMessage(e.target.value);
+                  if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+                }}
+                className="cozy-input"
+              />
+              <div className="flex items-center justify-between mt-1.5">
+                <span>
+                  {errors.message && (
+                    <span className="text-xs font-medium text-red-700">{errors.message}</span>
+                  )}
+                </span>
+                <span className="text-xs font-mono tabular-nums text-[#858076]">
+                  {message.length}/500
+                </span>
+              </div>
+            </div>
+
+            {/* Success Message (only shown after submit until user types again) */}
+            <AnimatePresence mode="wait">
+              {submitStatus === 'sent' && (
+                <motion.div
+                  key="sent"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-[#E8EFEA] border border-[#3D5A4C]/25 text-[#2E463B] px-4 py-3 text-sm font-semibold"
+                >
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#3D5A4C]" aria-hidden="true" />
+                  <span>{statusMessage}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="pt-1 flex justify-center">
               <button
                 type="submit"
                 disabled={submitStatus === 'sending'}
-                className="btn-3d btn-3d-primary w-full text-sm sm:text-base disabled:opacity-70 disabled:cursor-wait"
+                className="cozy-btn-primary w-full sm:w-auto min-w-[180px] disabled:opacity-60 disabled:cursor-wait"
               >
                 {submitStatus === 'sending' ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>
-                      {isSlowSend ? 'Still connecting — almost there...' : `Sending to ${RECIPIENT_EMAIL}...`}
-                    </span>
+                    <span>{isSlowSend ? 'Still connecting...' : 'Sending...'}</span>
                   </>
                 ) : (
-                  <>
-                    <Send className="w-4 h-4" aria-hidden="true" />
-                    <span>{submitStatus === 'sent' ? 'Send Another Message' : 'Send Message'}</span>
-                  </>
+                  <span>{submitStatus === 'sent' ? 'Send Another Message' : 'Send Message'}</span>
                 )}
               </button>
-            </form>
-          </div>
-        </Card3D>
+            </div>
+          </form>
+        </div>
+
+        {/* Direct Contact Strip */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs sm:text-sm text-[#5C5850]">
+          <a
+            href={`mailto:${RECIPIENT_EMAIL}`}
+            onClick={() => {
+              void trackVisitorEvent('click', 'contact_social_email', 'Contact Social: Email').catch(
+                () => {}
+              );
+              void handleCopyContact('Email', RECIPIENT_EMAIL);
+            }}
+            className="inline-flex items-center gap-1.5 hover:text-[#3D5A4C] font-medium transition-colors"
+          >
+            <Mail className="w-4 h-4 text-[#3D5A4C]" aria-hidden="true" />
+            <span>{RECIPIENT_EMAIL}</span>
+          </a>
+
+          <a
+            href={`tel:${PROFILE.phone.replace(/\s+/g, '')}`}
+            onClick={() => {
+              void trackVisitorEvent('click', 'contact_social_call', 'Contact Social: Call').catch(
+                () => {}
+              );
+              void handleCopyContact('Call', PROFILE.phone);
+            }}
+            className="inline-flex items-center gap-1.5 hover:text-[#3D5A4C] font-mono tabular-nums transition-colors"
+          >
+            <Phone className="w-4 h-4 text-[#3D5A4C]" aria-hidden="true" />
+            <span>{PROFILE.phone}</span>
+          </a>
+
+          <a
+            href={PROFILE.linkedin}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => {
+              void trackVisitorEvent(
+                'click',
+                'contact_social_linkedin',
+                'Contact Social: LinkedIn'
+              ).catch(() => {});
+            }}
+            className="inline-flex items-center gap-1.5 hover:text-[#3D5A4C] font-medium transition-colors"
+          >
+            <Linkedin className="w-4 h-4 text-[#3D5A4C]" aria-hidden="true" />
+            <span>LinkedIn</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={handleDownloadResume}
+            className="inline-flex items-center gap-1.5 hover:text-[#3D5A4C] font-semibold text-xs sm:text-sm cursor-pointer transition-colors"
+          >
+            {downloaded ? (
+              <>
+                <Check className="w-4 h-4 text-[#3D5A4C]" aria-hidden="true" />
+                <span>Downloaded</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4 text-[#3D5A4C]" aria-hidden="true" />
+                <span>Resume PDF</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {actionFeedback && (
+          <p className="text-center text-xs font-medium text-[#3D5A4C] mt-3">{actionFeedback}</p>
+        )}
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import {
   doc,
+  type FirestoreSettings,
   getDocFromServer,
   getFirestore,
   initializeFirestore,
@@ -13,16 +14,11 @@ export const OWNER_EMAIL = 'surajkumarskc@gmail.com';
 const app = initializeApp(firebaseConfig);
 export const db = (() => {
   try {
-    return initializeFirestore(
-      app,
-      {
-        experimentalForceLongPolling: true,
-        experimentalLongPollingOptions: {
-          timeoutSeconds: 5,
-        },
-      },
-      firebaseConfig.firestoreDatabaseId
-    );
+    const settings = {
+      experimentalForceLongPolling: true,
+      useFetchStreams: true,
+    } as FirestoreSettings;
+    return initializeFirestore(app, settings, firebaseConfig.firestoreDatabaseId);
   } catch {
     return getFirestore(app, firebaseConfig.firestoreDatabaseId);
   }

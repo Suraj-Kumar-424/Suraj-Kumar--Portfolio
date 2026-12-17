@@ -1,5 +1,16 @@
-import { useState } from 'react';
-import { ArrowRight, Check, Download, Eye, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
+import { MouseEvent, useState } from 'react';
+import { motion, useMotionValue, useSpring } from 'motion/react';
+import {
+  ArrowRight,
+  Check,
+  Download,
+  Eye,
+  Linkedin,
+  Mail,
+  MapPin,
+  Phone,
+  RotateCw,
+} from 'lucide-react';
 import { PROFILE } from '../data/resumeData';
 import { downloadResumePdf, scrollToSection } from '../utils/portfolioActions';
 import { trackVisitorEvent } from '../utils/visitorTracker';
@@ -10,6 +21,37 @@ interface HeroProps {
 
 export default function Hero({ onOpenResume }: HeroProps) {
   const [downloaded, setDownloaded] = useState(false);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [glowPos, setGlowPos] = useState({ x: 50, y: 40 });
+
+  const tiltXRaw = useMotionValue(0);
+  const tiltYRaw = useMotionValue(0);
+  const rotateX = useSpring(tiltXRaw, { stiffness: 220, damping: 22 });
+  const rotateY = useSpring(tiltYRaw, { stiffness: 220, damping: 22 });
+
+  const handleCardMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setGlowPos({ x: Math.round(px * 100), y: Math.round(py * 100) });
+    tiltYRaw.set((px - 0.5) * 10);
+    tiltXRaw.set((0.5 - py) * 10);
+  };
+
+  const handleCardMouseLeave = () => {
+    setIsHovered(false);
+    tiltXRaw.set(0);
+    tiltYRaw.set(0);
+    setGlowPos({ x: 50, y: 40 });
+  };
+
+  const handleToggleFlip = () => {
+    setIsFlipped((prev) => !prev);
+    void trackVisitorEvent('click', 'hero_portrait_flip', 'Hero: Interactive Portrait Flip').catch(
+      () => {}
+    );
+  };
 
   const handleDownloadResume = async () => {
     await downloadResumePdf();
@@ -122,19 +164,142 @@ export default function Hero({ onOpenResume }: HeroProps) {
             </div>
           </div>
 
-          {/* Right Cozy Editorial Portrait Card */}
-          <div className="lg:col-span-5 flex flex-col">
-            <div className="h-full bg-[#EFECE6] rounded-3xl border border-black/[0.08] p-5 sm:p-6 flex flex-col justify-between shadow-[0_12px_36px_rgba(31,29,24,0.06)]">
-              <div className="flex-1 flex items-center justify-center overflow-hidden rounded-2xl bg-[#E6E1D8]">
-                <img
-                  src="/assets/aistudio/image_9c7168e5.png"
-                  alt="Suraj Kumar portrait"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full max-h-[400px] object-cover object-top"
-                />
+          {/* Right Interactive Cozy Editorial Portrait Card */}
+          <div className="lg:col-span-5 flex flex-col [perspective:1100px]">
+            <motion.div
+              style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseMove={handleCardMouseMove}
+              onMouseLeave={handleCardMouseLeave}
+              onClick={handleToggleFlip}
+              className="group relative h-full bg-[#EFECE6] rounded-3xl border border-black/[0.08] p-5 sm:p-6 flex flex-col justify-between shadow-[0_12px_36px_rgba(31,29,24,0.06)] hover:shadow-[0_20px_48px_rgba(61,90,76,0.16)] cursor-pointer transition-shadow duration-300 select-none"
+            >
+              {/* Interactive Ambient Cursor Backdrop */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-3xl transition-opacity duration-300"
+                style={{
+                  opacity: isHovered ? 1 : 0.45,
+                  background: `radial-gradient(circle at ${glowPos.x}% ${glowPos.y}%, rgba(61, 90, 76, 0.14), transparent 65%)`,
+                }}
+              />
+
+              {/* Flip Stage */}
+              <div className="relative z-10 flex-1 [perspective:1000px]">
+                <motion.div
+                  animate={{ rotateY: isFlipped ? 180 : 0 }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="relative w-full h-full min-h-[340px] sm:min-h-[390px]"
+                >
+                  {/* Front Side: Portrait with Interactive Emerald/Sage Backdrop */}
+                  <div
+                    style={{ backfaceVisibility: 'hidden' }}
+                    className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#065F35] via-[#0B5130] to-[#1D3E2E] ring-1 ring-black/10"
+                  >
+                    {/* Animated Concentric Framing Rings Behind Portrait */}
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-4 rounded-full border border-white/25 transition-transform duration-500 ${
+                        isHovered ? 'scale-105 rotate-6' : 'scale-100 rotate-0'
+                      }`}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute -left-8 -top-8 w-56 h-56 rounded-full border-2 border-white/20 transition-transform duration-700 ${
+                        isHovered ? 'scale-110' : 'scale-100'
+                      }`}
+                    />
+
+                    {/* Cursor Spotlight Over Backdrop */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+                      style={{
+                        opacity: isHovered ? 0.9 : 0.35,
+                        background: `radial-gradient(circle at ${glowPos.x}% ${glowPos.y}%, rgba(255, 255, 255, 0.2), transparent 55%)`,
+                      }}
+                    />
+
+                    <img
+                      src="/assets/aistudio/image_b87fe4e0.png"
+                      alt="Suraj Kumar portrait"
+                      referrerPolicy="no-referrer"
+                      className={`relative z-10 w-full aspect-[4/5] max-h-[440px] object-cover object-top transition-transform duration-500 ${
+                        isHovered ? 'scale-[1.03]' : 'scale-100'
+                      }`}
+                    />
+                  </div>
+
+                  {/* Back Side: Quick Interactive Snapshot */}
+                  <div
+                    style={{
+                      backfaceVisibility: 'hidden',
+                      transform: 'rotateY(180deg)',
+                    }}
+                    className="absolute inset-0 rounded-2xl bg-[#1F1D18] text-[#F7F5F0] p-6 sm:p-7 flex flex-col justify-between border border-white/10"
+                  >
+                    <div>
+                      <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#9DC1AD] mb-2">
+                        Quick Snapshot
+                      </p>
+                      <h3 className="font-display text-2xl font-semibold text-white mb-3">
+                        {PROFILE.name}
+                      </h3>
+                      <p className="text-sm text-[#DED8CE] leading-relaxed mb-5">
+                        9+ years blending analytics, field operations, and agile product delivery —
+                        turning Power BI, SQL, Python, and AI workflows into clear team decisions.
+                      </p>
+
+                      <div className="space-y-2.5 pt-4 border-t border-white/10 text-xs sm:text-sm">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#AFA89D]">Current Role</span>
+                          <span className="font-medium text-white">APM · Analytics</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#AFA89D]">Primary Products</span>
+                          <span className="font-medium text-white">DPMS &amp; Aquaview</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#AFA89D]">Reach</span>
+                          <span className="font-mono text-[#9DC1AD]">500+ Active Users</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                      <a
+                        href="#product-showcase"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          scrollToSection('product-showcase');
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#3D5A4C] hover:bg-[#4B6E5D] text-white px-3.5 py-2 text-xs font-semibold transition-colors"
+                      >
+                        <span>View Work</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleFlip();
+                        }}
+                        aria-label="Flip back to portrait photo"
+                        className="inline-flex items-center gap-1 text-[11px] text-[#AFA89D] hover:text-white cursor-pointer transition-colors"
+                      >
+                        <RotateCw className="w-3 h-3" aria-hidden="true" />
+                        <span>Flip back</span>
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-black/[0.08] flex items-center justify-between gap-3 text-xs text-[#5C5850]">
+              {/* Card Bottom Caption Bar */}
+              <div className="relative z-10 pt-4 mt-4 border-t border-black/[0.08] flex items-center justify-between gap-3 text-xs text-[#5C5850]">
                 <span className="font-medium text-[#1F1D18]">
                   Desire Energy Solutions
                 </span>
@@ -143,7 +308,7 @@ export default function Hero({ onOpenResume }: HeroProps) {
                   Jaipur, India
                 </span>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
